@@ -106,7 +106,7 @@ void move() {
     if (g_LastTouchDown) {
         float dx = -(state->newPositionX - g_LastPositionX);
         g_PosVelocity = 0;
-        g_PosPage += dx * 4;
+        g_PosPage += dx * COLUMNS_PER_PAGE;
 
         float pmin = -0.49f;
         float pmax = g_PosMax + 0.49f;
@@ -134,7 +134,7 @@ void setZoom() {
 
 void fling() {
     g_LastTouchDown = 0;
-    g_PosVelocity = -state->flingVelocity * 4;
+    g_PosVelocity = -state->flingVelocity * ROWS_PER_PAGE;
     float av = fabsf(g_PosVelocity);
     float minVel = 3.5f;
 
@@ -201,7 +201,7 @@ void updatePos() {
     }
 
     // If our velocity is low OR acceleration is opposing it, apply it.
-    if (fabsf(g_PosVelocity) < 4.0f || (g_PosVelocity * accel) < 0) {
+    if (fabsf(g_PosVelocity) < COLUMNS_PER_PAGE || (g_PosVelocity * accel) < 0) {
         g_PosVelocity += accel;
     }
     //debugF("g_PosPage", g_PosPage);
@@ -254,7 +254,7 @@ int positionStrip(float row, float column, int isTop, float p, int isText)
 {
     float mat1[16];
     float x = 0.5f * (column - 1.5f);
-    float scale = 72.f * 3 / getWidth();
+    float scale = 72.f * (COLUMNS_PER_PAGE - 1) / getWidth();
 
     if (isTop) {
         matrixLoadTranslate(mat1, x, 0.8f, 0.f);
@@ -304,38 +304,39 @@ void drawFrontGrid(float rowOffset, float p)
 
     int intRowOffset = rowOffset;
     float rowFrac = rowOffset - intRowOffset;
-    float colWidth = getWidth() / 4;
-    float rowHeight = colWidth + 25.f;
-    float yoff = h - ((h - (rowHeight * 4.f)) / 2);
+
+    float colWidth = 120;
+    float rowHeight = colWidth + 15.f;
+    float yoff = h - ((h - (rowHeight * ROWS_PER_PAGE)) / 2);
 
     yoff -= 110;
 
     int row, col;
-    int iconNum = intRowOffset * 4;
+    int iconNum = intRowOffset * COLUMNS_PER_PAGE;
     float ymax = yoff;
-    float ymin = yoff - (3 * rowHeight) - 70;
+    float ymin = yoff - ((ROWS_PER_PAGE - 1) * rowHeight) - 70;
 
     for (row = 0; row < 5; row++) {
         float y = yoff - ((-rowFrac + row) * rowHeight);
 
-        for (col=0; col < 4; col++) {
+        for (col=0; col < COLUMNS_PER_PAGE; col++) {
             if (iconNum >= state->iconCount) {
                 return;
             }
 
             if (iconNum >= 0) {
-                float x = colWidth * col - ((128 - colWidth) / 2);
+                float x = colWidth * col - ((ICON_TEXTURE_WIDTH_PX - colWidth) / 2);
 
                 if ((y >= ymin) && (y <= ymax)) {
                     setColor(1.f, 1.f, 1.f, 1.f);
                     if (state->selectedIconIndex == iconNum && !p) {
                         bindTexture(NAMED_PFTexNearest, 0, state->selectedIconTexture);
-                        drawSpriteScreenspace(x, y, 0, 128, 128);
+                        drawSpriteScreenspace(x, y, 0, ICON_TEXTURE_WIDTH_PX, ICON_TEXTURE_WIDTH_PX);
                     }
 
                     bindTexture(NAMED_PFTexNearest, 0, loadI32(ALLOC_ICON_IDS, iconNum));
                     if (!p) {
-                        drawSpriteScreenspace(x, y, 0, 128, 128);
+                        drawSpriteScreenspace(x, y, 0, ICON_TEXTURE_WIDTH_PX, ICON_TEXTURE_WIDTH_PX);
                     } else {
                         float px = ((x + 64) - (getWidth() / 2)) / (getWidth() / 2);
                         float py = ((y + 64) - (getHeight() / 2)) / (getWidth() / 2);
@@ -354,7 +355,11 @@ void drawFrontGrid(float rowOffset, float p)
                     float a = maxf(0, 1.f - p * 5.f);
                     setColor(1.f, 1.f, 1.f, a);
                     bindTexture(NAMED_PFTexNearest, 0, loadI32(ALLOC_LABEL_IDS, iconNum));
-                    drawSpriteScreenspace(x, y - 44, 0,
+                    if (SCREEN_DENSITY == 1.0f)
+                        drawSpriteScreenspace(x - 30, y - 34, 0,
+                               params->bubbleBitmapWidth, params->bubbleBitmapHeight);
+                    else
+                        drawSpriteScreenspace(x, y - 44, 0,
                                params->bubbleBitmapWidth, params->bubbleBitmapHeight);
                 }
             }
@@ -390,7 +395,7 @@ void drawTop(float rowOffset, float p)
     int row, col;
     int iconNum = 0;
     for (row = 0; row < rowOffset; row++) {
-        for (col=0; col < 4; col++) {
+        for (col=0; col < COLUMNS_PER_PAGE; col++) {
             if (iconNum >= state->iconCount) {
                 return;
             }
@@ -407,9 +412,9 @@ void drawBottom(float rowOffset, float p)
     pos -= rowOffset - intRowOffset;
 
     int row, col;
-    int iconNum = (intRowOffset + 3) * 4;
+    int iconNum = (intRowOffset + (ROWS_PER_PAGE - 1)) * COLUMNS_PER_PAGE;
     while (1) {
-        for (col=0; col < 4; col++) {
+        for (col=0; col < COLUMNS_PER_PAGE; col++) {
             if (iconNum >= state->iconCount) {
                 return;
             }
@@ -474,7 +479,7 @@ main(int launchID)
 
     // icons & labels
     int iconCount = state->iconCount;
-    g_PosMax = ((iconCount + 3) / 4) - 4;
+    g_PosMax = ((iconCount + (COLUMNS_PER_PAGE - 1)) / COLUMNS_PER_PAGE) - ROWS_PER_PAGE;
     if (g_PosMax < 0) g_PosMax = 0;
 
     updatePos(0.1f);
