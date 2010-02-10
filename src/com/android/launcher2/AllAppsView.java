@@ -127,21 +127,43 @@ public class AllAppsView extends RSSurfaceView
         public static final int ALLOC_ICON_IDS = 3;
         public static final int ALLOC_LABEL_IDS = 4;
 
-        public static final int COLUMNS_PER_PAGE = 4;
-        public static final int ROWS_PER_PAGE = 4;
+        public static int COLUMNS_PER_PAGE = 4;
+        public static int ROWS_PER_PAGE = 4;
 
-        public static final int ICON_WIDTH_PX = 64;
-        public static final int ICON_TEXTURE_WIDTH_PX = 128;
+        public static int ICON_WIDTH_PX = 64;
+        public static int ICON_TEXTURE_WIDTH_PX = 128;
 
-        public static final int ICON_HEIGHT_PX = 64;
-        public static final int ICON_TEXTURE_HEIGHT_PX = 128;
+        public static int ICON_HEIGHT_PX = 64;
+        public static int ICON_TEXTURE_HEIGHT_PX = 128;
 
         public int SCREEN_WIDTH_PX;
         public int SCREEN_HEIGHT_PX;
+        public float SCREEN_DENSITY;
 
-        public void recompute(int w, int h) {
-            SCREEN_WIDTH_PX = 480;
-            SCREEN_HEIGHT_PX = 800;
+        public void recompute(int w, int h, float density) {
+            SCREEN_WIDTH_PX = w;
+            SCREEN_HEIGHT_PX = h;
+            SCREEN_DENSITY = density;
+	    if (w > h) {
+		if (density == 1.0f) {
+                    ICON_WIDTH_PX = 48;
+                    ICON_TEXTURE_WIDTH_PX = 64;
+                    ICON_HEIGHT_PX = 48;
+                    ICON_TEXTURE_HEIGHT_PX = 64;
+		}
+		COLUMNS_PER_PAGE = 6;
+		ROWS_PER_PAGE = 3;
+	    }
+            else {
+		if (density == 1.0f) {
+                    ICON_WIDTH_PX = 48;
+                    ICON_TEXTURE_WIDTH_PX = 64;
+                    ICON_HEIGHT_PX = 48;
+                    ICON_TEXTURE_HEIGHT_PX = 64;
+		}
+		COLUMNS_PER_PAGE = 4;
+		ROWS_PER_PAGE = 4;
+	    }
         }
     }
 
@@ -340,7 +362,7 @@ public class AllAppsView extends RSSurfaceView
 
             // The row of the current selection, in the range 0..ROWS_PER_PAGE-1
             final int currentPageRow = (currentSelection - (currentTopRow*Defines.COLUMNS_PER_PAGE))
-                    / Defines.ROWS_PER_PAGE;
+                    / Defines.COLUMNS_PER_PAGE;
 
             int newSelection = currentSelection;
 
@@ -863,7 +885,7 @@ public class AllAppsView extends RSSurfaceView
             mRes = res;
             mWidth = width;
             mHeight = height;
-            mDefines.recompute(width, height);
+            mDefines.recompute(width, height, res.getDisplayMetrics().density);
             initProgramVertex();
             initProgramFragment();
             initProgramStore();
@@ -883,6 +905,8 @@ public class AllAppsView extends RSSurfaceView
             for (int ct=0; ct < 200; ct++) {
                 float angle = 0;
                 float maxAngle = 3.14f * 0.16f;
+		if (mWidth > mHeight)
+			maxAngle = maxAngle * 4;
                 float l = 1.f;
 
                 l = 1 - ((ct-5) * 0.10f);
@@ -1247,22 +1271,20 @@ public class AllAppsView extends RSSurfaceView
         void initTouchState() {
             int width = getWidth();
             int height = getHeight();
-            int cellHeight = 145;//iconsSize / Defines.ROWS_PER_PAGE;
-            int cellWidth = width / Defines.COLUMNS_PER_PAGE;
+            int cellWidth = 120;
+            int cellHeight = 135;
 
             int centerY = (height / 2);
-            mTouchYBorders[0] = centerY - (cellHeight * 2);
-            mTouchYBorders[1] = centerY - cellHeight;
-            mTouchYBorders[2] = centerY;
-            mTouchYBorders[3] = centerY + cellHeight;
-            mTouchYBorders[4] = centerY + (cellHeight * 2);
+            mTouchYBorders[0] = centerY - ((cellHeight * Defines.ROWS_PER_PAGE) / 2);
+            for (int i = 1; i <= Defines.ROWS_PER_PAGE; i++) {
+                mTouchYBorders[i] =  mTouchYBorders[i - 1] + cellHeight;
+	    }
 
             int centerX = (width / 2);
-            mTouchXBorders[0] = 0;
-            mTouchXBorders[1] = centerX - (width / 4);
-            mTouchXBorders[2] = centerX;
-            mTouchXBorders[3] = centerX + (width / 4);
-            mTouchXBorders[4] = width;
+            mTouchXBorders[0] = centerX - ((cellWidth * Defines.COLUMNS_PER_PAGE) / 2);
+            for (int i = 1; i <= Defines.COLUMNS_PER_PAGE; i++) {
+                mTouchXBorders[i] = mTouchXBorders[i - 1] + cellWidth;
+	    }
         }
 
         void fling() {
@@ -1303,7 +1325,7 @@ public class AllAppsView extends RSSurfaceView
             }
 
             int index = (((int)pos) * Defines.COLUMNS_PER_PAGE)
-                    + (row * Defines.ROWS_PER_PAGE) + col;
+                    + (row * Defines.COLUMNS_PER_PAGE) + col;
 
             if (index >= mState.iconCount) {
                 return -1;
