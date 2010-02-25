@@ -152,9 +152,6 @@ public final class Launcher extends Activity
     private static final String RUNTIME_STATE_PENDING_FOLDER_RENAME = "launcher.rename_folder";
     // Type: long
     private static final String RUNTIME_STATE_PENDING_FOLDER_RENAME_ID = "launcher.rename_folder_id";
-    private static final String RUNTIME_CURRENT_LOAD = "launcher.currentload";
-    public int CurrentLoad = 0;
-
 
     static final int APPWIDGET_HOST_ID = 1024;
 
@@ -530,7 +527,6 @@ public final class Launcher extends Activity
             mFolderInfo = mModel.getFolderById(this, mFolders, id);
             mRestoring = true;
         }
-        CurrentLoad = savedState.getInt(RUNTIME_CURRENT_LOAD, 0);
     }
 
     /**
@@ -918,7 +914,6 @@ public final class Launcher extends Activity
             outState.putBoolean(RUNTIME_STATE_PENDING_FOLDER_RENAME, true);
             outState.putLong(RUNTIME_STATE_PENDING_FOLDER_RENAME_ID, mFolderInfo.id);
         }
-	outState.putInt(RUNTIME_CURRENT_LOAD, 1);
     }
 
     @Override
