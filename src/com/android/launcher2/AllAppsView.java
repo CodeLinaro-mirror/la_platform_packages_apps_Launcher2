@@ -147,9 +147,7 @@ public class AllAppsView extends RSSurfaceView
 	    if (w > h) {
 		if (density == 1.0f) {
                     ICON_WIDTH_PX = 48;
-                    ICON_TEXTURE_WIDTH_PX = 64;
                     ICON_HEIGHT_PX = 48;
-                    ICON_TEXTURE_HEIGHT_PX = 64;
 		}
 		COLUMNS_PER_PAGE = 6;
 		ROWS_PER_PAGE = 3;
@@ -157,9 +155,7 @@ public class AllAppsView extends RSSurfaceView
             else {
 		if (density == 1.0f) {
                     ICON_WIDTH_PX = 48;
-                    ICON_TEXTURE_WIDTH_PX = 64;
                     ICON_HEIGHT_PX = 48;
-                    ICON_TEXTURE_HEIGHT_PX = 64;
 		}
 		COLUMNS_PER_PAGE = 4;
 		ROWS_PER_PAGE = 4;
