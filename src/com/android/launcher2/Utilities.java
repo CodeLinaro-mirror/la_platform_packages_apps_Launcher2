@@ -369,6 +369,11 @@ final class Utilities {
 
         sIconWidth = sIconHeight = (int) resources.getDimension(android.R.dimen.app_icon_size);
         sIconTextureWidth = sIconTextureHeight = roundToPow2(sIconWidth);
+	/* On medium density size of the texture comes 64 but thats 
+	 * insufficient for text to accoumodate, increase it to 128.
+	 */
+	if (density == 1.0f)
+	    sIconTextureWidth = sIconTextureHeight = 128;
 
         sTitleMargin = (int)(1 * density);
         sBlurRadius = 5 * density;
