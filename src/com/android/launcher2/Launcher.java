@@ -157,6 +157,7 @@ public final class Launcher extends Activity
 
     private boolean initialCreation = true;
     private int currentOrientation;
+    private boolean mLocaleChanged = false;
 
     static final int APPWIDGET_HOST_ID = 1024;
 
@@ -242,7 +243,9 @@ public final class Launcher extends Activity
         // We have a new AllAppsView, we need to re-bind everything, and it could have
         // changed in our absence.
         mModel.setAllAppsDirty();
-        mModel.setWorkspaceDirty();
+        if (initialCreation) {
+            mModel.setWorkspaceDirty();
+        }
 
         if (!mRestoring) {
             mModel.startLoader(this, true);
@@ -280,6 +283,7 @@ public final class Launcher extends Activity
 
             writeConfiguration(this, localeConfiguration);
             AppInfoCache.flush();
+            mLocaleChanged = true;
         }
 	currentOrientation = getWindowManager().getDefaultDisplay().getOrientation();
     }
@@ -535,6 +539,8 @@ public final class Launcher extends Activity
         }
 
 	initialCreation = savedState.getBoolean(RUNTIME_INITIAL_CREATION, true);
+        if (mLocaleChanged)
+            initialCreation = true;
     }
 
     /**
@@ -923,8 +929,7 @@ public final class Launcher extends Activity
             outState.putLong(RUNTIME_STATE_PENDING_FOLDER_RENAME_ID, mFolderInfo.id);
         }
 
-	if (currentOrientation != getWindowManager().getDefaultDisplay().getOrientation() && mAllAppsGrid.IsAllocationListCreated())
-	    outState.putBoolean(RUNTIME_INITIAL_CREATION, false);
+	outState.putBoolean(RUNTIME_INITIAL_CREATION, false);
     }
 
     @Override

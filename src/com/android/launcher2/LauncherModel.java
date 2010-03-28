@@ -63,6 +63,10 @@ public class LauncherModel extends BroadcastReceiver {
     private AllAppsList mAllAppsList = new AllAppsList();
     private boolean mAllAppsVisible = false;
 
+    static final ArrayList<ItemInfo> mItems = new ArrayList<ItemInfo>();
+    static final ArrayList<LauncherAppWidgetInfo> mAppWidgets = new ArrayList<LauncherAppWidgetInfo>();
+    static final HashMap<Long, FolderInfo> mFolders = new HashMap<Long, FolderInfo>();
+
     public interface Callbacks {
         public int getCurrentWorkspaceScreen();
         public void startBinding();
@@ -371,9 +375,6 @@ public class LauncherModel extends BroadcastReceiver {
         private int mLastAllAppsSeq = 0;
         private int mAllAppsSeq = 1;
 
-        final ArrayList<ItemInfo> mItems = new ArrayList<ItemInfo>();
-        final ArrayList<LauncherAppWidgetInfo> mAppWidgets = new ArrayList<LauncherAppWidgetInfo>();
-        final HashMap<Long, FolderInfo> mFolders = new HashMap<Long, FolderInfo>();
                 
         /**
          * Call this from the ui thread so the handler is initialized on the correct thread.
@@ -397,6 +398,56 @@ public class LauncherModel extends BroadcastReceiver {
                         oldThread.stopLocked();
                     }
                     mLoaderThread = new LoaderThread(context, oldThread, isLaunching);
+                    if (!mAllAppsVisible) {
+                        //final long t = SystemClock.uptimeMillis();
+                        boolean workspaceDirty;
+                        synchronized (mLock) {
+                            workspaceDirty = mWorkspaceSeq != mLastWorkspaceSeq;
+                        }
+			if (workspaceDirty) {
+                            mLoaderThread.loadWorkspace();
+                            synchronized (mLock) {
+                                mLastWorkspaceSeq = mWorkspaceSeq;
+                            }
+			}
+
+			{
+                             Callbacks callbacks = mCallbacks.get();
+                             if (callbacks == null) {
+                                 Log.w(TAG, "LoaderThread running with no launcher");
+				 return;
+                             }
+             
+                             callbacks.startBinding();
+                             int N;
+                             N = mItems.size();
+                             for (int i=0; i<N; i+=ITEMS_CHUNK) {
+                                 final int start = i;
+                                 final int chunkSize = (i+ITEMS_CHUNK <= N) ? ITEMS_CHUNK : (N-i);
+                                 callbacks.bindItems(mItems, start, start+chunkSize);
+                             }
+
+                             callbacks.bindFolders(mFolders);
+
+                             final int currentScreen = callbacks.getCurrentWorkspaceScreen();
+                             N = mAppWidgets.size();
+                             for (int i=0; i<N; i++) {
+                                 final LauncherAppWidgetInfo widget = mAppWidgets.get(i);
+                                 if (widget.screen == currentScreen) {
+                                     callbacks.bindAppWidget(widget);
+                                 }
+                             }
+
+                             for (int i=0; i<N; i++) {
+                                 final LauncherAppWidgetInfo widget = mAppWidgets.get(i);
+                                 if (widget.screen != currentScreen) {
+                                     callbacks.bindAppWidget(widget);
+                                 }
+                             }
+                             callbacks.finishBindingItems();
+			     //Log.d(TAG, "Total time for loading workspace and binding workspace is " + (SystemClock.uptimeMillis() - t));
+			}
+		    }
                     mLoaderThread.start();
                 }
             }
@@ -479,7 +530,7 @@ public class LauncherModel extends BroadcastReceiver {
 
                 if (!mAllAppsVisible) {
                     // Load the workspace only if it's dirty.
-                    int workspaceSeq;
+                    /*int workspaceSeq;
                     boolean workspaceDirty;
                     synchronized (mLock) {
                         workspaceSeq = mWorkspaceSeq;
@@ -529,7 +580,7 @@ public class LauncherModel extends BroadcastReceiver {
                         if (DEBUG_LOADERS) {
                             Log.d(TAG, "done waiting to be done with workspace");
                         }
-                    }
+                    }*/
     
                     // Load all apps if they're dirty
                     int allAppsSeq;
@@ -1108,7 +1159,7 @@ public class LauncherModel extends BroadcastReceiver {
             Log.d(TAG, "mLoader.mWorkspaceSeq=" + mLoader.mWorkspaceSeq);
             Log.d(TAG, "mLoader.mLastAllAppsSeq=" + mLoader.mLastAllAppsSeq);
             Log.d(TAG, "mLoader.mAllAppsSeq=" + mLoader.mAllAppsSeq);
-            Log.d(TAG, "mLoader.mItems size=" + mLoader.mItems.size());
+            Log.d(TAG, "mLoader.mItems size=" + mItems.size());
             if (mLoaderThread != null) {
                 mLoaderThread.dumpState();
             } else {
