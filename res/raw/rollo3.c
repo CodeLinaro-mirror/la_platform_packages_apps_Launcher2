@@ -309,16 +309,18 @@ void drawFrontGrid(float rowOffset, float p)
     float rowHeight = colWidth + 15.f;
     float yoff = h - ((h - (rowHeight * ROWS_PER_PAGE)) / 2);
 
-    yoff -= 110;
 
-    int row, col;
-    int iconNum = intRowOffset * COLUMNS_PER_PAGE;
-    float ymax = yoff + rowHeight;
-    float ymin = yoff - ((ROWS_PER_PAGE - 1) * rowHeight) - 70;
-float gridTop = yoff -3;
-    float gridBottom = ymin;
+    int row, col, iconNum;
+    float ymin,ymax,gridTop,gridBottom;
 
-    gridBottom += 50;
+    yoff -= 90;
+    iconNum = intRowOffset * COLUMNS_PER_PAGE;
+    ymax = yoff + rowHeight;
+    ymin = yoff - ((ROWS_PER_PAGE - 1) * rowHeight)-120;
+    gridTop = yoff;
+    gridBottom = ymin;
+    gridBottom +=  110;
+
 
     for (row = 0; row < 5; row++) {
         float y = yoff - ((-rowFrac + row) * rowHeight);
