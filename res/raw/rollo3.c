@@ -123,7 +123,7 @@ void moveTo() {
     g_PosVelocity = 0;
     g_MoveToOldPos = g_PosPage;
 
-	// debugF("======= moveTo", state->targetPos);
+    // debugF("======= moveTo", state->targetPos);
 }
 
 void setZoom() {
@@ -312,15 +312,17 @@ void drawFrontGrid(float rowOffset, float p)
 
     int row, col, iconNum;
     float ymin,ymax,gridTop,gridBottom;
-
     yoff -= 90;
     iconNum = intRowOffset * COLUMNS_PER_PAGE;
     ymax = yoff + rowHeight;
-    ymin = yoff - ((ROWS_PER_PAGE - 1) * rowHeight)-120;
     gridTop = yoff;
     gridBottom = ymin;
     gridBottom +=  110;
 
+    if(w > h )
+        ymin = yoff - ((ROWS_PER_PAGE - 1) * rowHeight) - 70;
+    else
+        ymin = yoff - ((ROWS_PER_PAGE - 1) * rowHeight) - 120;
 
     for (row = 0; row < 5; row++) {
         float y = yoff - ((-rowFrac + row) * rowHeight);
@@ -406,7 +408,13 @@ void drawTop(float rowOffset, float p)
 
 void drawBottom(float rowOffset, float p)
 {
-    float pos = -1.f;
+    float pos;
+    float w = getWidth();
+    float h = getHeight();
+    if(w > h)
+        pos = -1.f;
+    else
+        pos = -1.26f;
     int intRowOffset = rowOffset;
     pos -= rowOffset - intRowOffset;
 
@@ -526,4 +534,5 @@ main(int launchID)
     // So we keep rendering until the bug is fixed.
     return lastFrame((g_PosVelocity != 0) || fracf(g_PosPage) || g_Zoom != state->zoomTarget || (g_MoveToTime != 0));
 }
+
 
