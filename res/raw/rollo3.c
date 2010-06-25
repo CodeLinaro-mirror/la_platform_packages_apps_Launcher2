@@ -316,13 +316,12 @@ void drawFrontGrid(float rowOffset, float p)
     iconNum = intRowOffset * COLUMNS_PER_PAGE;
     ymax = yoff + rowHeight;
     gridTop = yoff;
-    gridBottom = ymin;
-    gridBottom +=  110;
-
     if(w > h )
         ymin = yoff - ((ROWS_PER_PAGE - 1) * rowHeight) - 70;
     else
         ymin = yoff - ((ROWS_PER_PAGE - 1) * rowHeight) - 120;
+    gridBottom = ymin;
+    gridBottom +=  110;
 
     for (row = 0; row < 5; row++) {
         float y = yoff - ((-rowFrac + row) * rowHeight);
@@ -334,7 +333,6 @@ void drawFrontGrid(float rowOffset, float p)
 
             if (iconNum >= 0) {
                 float x = colWidth * col - ((ICON_TEXTURE_WIDTH_PX - colWidth) / 2);
-
                 if ((y >= ymin) && (y <= ymax)) {
                     float iconY = y - 20;
                     setColor(1.f, 1.f, 1.f, 1.f);
