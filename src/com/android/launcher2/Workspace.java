@@ -726,10 +726,17 @@ public class Workspace extends ViewGroup implements DropTarget, DragSource, Drag
                         getLocationOnScreen(mTempCell);
                         // Send a tap to the wallpaper if the last down was on empty space
                         final int pointerIndex = ev.findPointerIndex(mActivePointerId);
-                        mWallpaperManager.sendWallpaperCommand(getWindowToken(), 
-                                "android.wallpaper.tap",
-                                mTempCell[0] + (int) ev.getX(pointerIndex),
-                                mTempCell[1] + (int) ev.getY(pointerIndex), 0, null);
+                        if (pointerIndex != -1) {
+                            try {
+                                 mWallpaperManager.sendWallpaperCommand(getWindowToken(),
+                                        "android.wallpaper.tap",
+                                        mTempCell[0] + (int) ev.getX(pointerIndex),
+                                        mTempCell[1] + (int) ev.getY(pointerIndex), 0, null);
+                            } catch(RuntimeException e) {
+                               Log.e(TAG,"MotionEvent invalid pointer Index [" + pointerIndex + "]");
+                               throw e;
+                            }
+                        }
                     }
                 }
                 
