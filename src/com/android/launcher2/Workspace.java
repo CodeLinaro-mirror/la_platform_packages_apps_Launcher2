@@ -667,35 +667,42 @@ public class Workspace extends ViewGroup implements DropTarget, DragSource, Drag
                  * of the down event.
                  */
                 final int pointerIndex = ev.findPointerIndex(mActivePointerId);
-                final float x = ev.getX(pointerIndex);
-                final float y = ev.getY(pointerIndex);
-                final int xDiff = (int) Math.abs(x - mLastMotionX);
-                final int yDiff = (int) Math.abs(y - mLastMotionY);
+                if (pointerIndex != -1) {
+                    final float x = ev.getX(pointerIndex);
+                    final float y = ev.getY(pointerIndex);
+                    final int xDiff = (int) Math.abs(x - mLastMotionX);
+                    final int yDiff = (int) Math.abs(y - mLastMotionY);
 
-                final int touchSlop = mTouchSlop;
-                boolean xMoved = xDiff > touchSlop;
-                boolean yMoved = yDiff > touchSlop;
+                    final int touchSlop = mTouchSlop;
+                    boolean xMoved = xDiff > touchSlop;
+                    boolean yMoved = yDiff > touchSlop;
                 
-                if (xMoved || yMoved) {
-                    
-                    if (xMoved) {
-                        // Scroll if the user moved far enough along the X axis
-                        mTouchState = TOUCH_STATE_SCROLLING;
-                        mLastMotionX = x;
-                        mTouchX = mScrollX;
-                        mSmoothingTime = System.nanoTime() / NANOTIME_DIV;
-                        enableChildrenCache(mCurrentScreen - 1, mCurrentScreen + 1);
-                    }
-                    // Either way, cancel any pending longpress
-                    if (mAllowLongPress) {
-                        mAllowLongPress = false;
-                        // Try canceling the long press. It could also have been scheduled
-                        // by a distant descendant, so use the mAllowLongPress flag to block
-                        // everything
-                        final View currentScreen = getChildAt(mCurrentScreen);
-                        currentScreen.cancelLongPress();
+                    if (xMoved || yMoved) {
+
+                        if (xMoved) {
+                            // Scroll if the user moved far enough along the X axis
+                            mTouchState = TOUCH_STATE_SCROLLING;
+                            mLastMotionX = x;
+                            mTouchX = mScrollX;
+                            mSmoothingTime = System.nanoTime() / NANOTIME_DIV;
+                            enableChildrenCache(mCurrentScreen - 1, mCurrentScreen + 1);
+                        }
+                        // Either way, cancel any pending longpress
+                        if (mAllowLongPress) {
+                            mAllowLongPress = false;
+                            // Try canceling the long press. It could also have been scheduled
+                            // by a distant descendant, so use the mAllowLongPress flag to block
+                            // everything
+                            final View currentScreen = getChildAt(mCurrentScreen);
+                            currentScreen.cancelLongPress();
+                        }
                     }
                 }
+                else {
+                    // Do not intercept upon invalid pointer index
+                    mTouchState = TOUCH_STATE_REST;
+                }
+
                 break;
             }
 
