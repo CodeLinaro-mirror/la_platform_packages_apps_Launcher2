@@ -2430,8 +2430,36 @@ public final class Launcher extends Activity
         return mWorkspace;
     }
 
-    // Now a part of LauncherModel.Callbacks. Used to reorder loading steps.
     @Override
+    protected Dialog onCreateDialog(int id) {
+        switch (id) {
+            case DIALOG_SORT:
+                return showSortDialog();
+        }
+
+        return super.onCreateDialog(id);
+    }
+
+    private AlertDialog showSortDialog () {
+        final int selected = mSharedPreferences.getInt("sortby", 0);
+        final CharSequence[] items = getResources().getStringArray(R.array.sort_order);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(getString(R.string.sort_order_text));
+        builder.setSingleChoiceItems(items, selected, mSortListener);
+        builder.setNegativeButton(android.R.string.cancel, mSortListener);
+        builder.setOnKeyListener(new OnKeyListener() {
+            @Override
+            public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
+                if (keyCode == KeyEvent.KEYCODE_BACK) {
+                    removeDialog(DIALOG_SORT);
+                }
+                return true;
+            }
+        });
+        return builder.create();
+    }
+
+    // Now a part of LauncherModel.Callbacks. Used to reorder loading steps.
     public boolean isAllAppsVisible() {
         return (mState == State.APPS_CUSTOMIZE) || (mOnResumeState == State.APPS_CUSTOMIZE);
     }
