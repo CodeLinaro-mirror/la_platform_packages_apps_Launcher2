@@ -28,6 +28,8 @@ import android.animation.ValueAnimator;
 import android.animation.ValueAnimator.AnimatorUpdateListener;
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.ActivityOptions;
 import android.app.SearchManager;
 import android.appwidget.AppWidgetHostView;
@@ -38,10 +40,14 @@ import android.content.BroadcastReceiver;
 import android.content.ComponentCallbacks2;
 import android.content.ComponentName;
 import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
+import android.content.DialogInterface;
+import android.content.DialogInterface.OnKeyListener;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.SharedPreferences.Editor;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
@@ -97,6 +103,7 @@ import android.widget.Toast;
 import com.android.common.Search;
 import com.android.launcher.R;
 import com.android.launcher2.DropTarget.DragObject;
+import com.android.launcher2.LauncherSettings.LauncherInfo;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
@@ -112,6 +119,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import com.qrd.plugin.feature_query.*;
 
 /**
  * Default launcher application.
@@ -127,10 +135,12 @@ public final class Launcher extends Activity
     static final boolean DEBUG_STRICT_MODE = false;
 
     private static final int MENU_GROUP_WALLPAPER = 1;
+    private static final int MENU_GROUP_SORT = MENU_GROUP_WALLPAPER + 1;
     private static final int MENU_WALLPAPER_SETTINGS = Menu.FIRST + 1;
     private static final int MENU_MANAGE_APPS = MENU_WALLPAPER_SETTINGS + 1;
     private static final int MENU_SYSTEM_SETTINGS = MENU_MANAGE_APPS + 1;
     private static final int MENU_HELP = MENU_SYSTEM_SETTINGS + 1;
+    private static final int MENU_SORT = MENU_HELP + 1;
 
     private static final int REQUEST_CREATE_SHORTCUT = 1;
     private static final int REQUEST_CREATE_APPWIDGET = 5;
@@ -145,6 +155,11 @@ public final class Launcher extends Activity
 
     static final int SCREEN_COUNT = 5;
     static final int DEFAULT_SCREEN = 2;
+
+    static final int DIALOG_SORT = 1;
+    private SharedPreferences mSharedPreferences;
+    private SortOnClickListener mSortListener = new SortOnClickListener();
+    private MyPreferenceChangeListener mMyPreferenceChangeListener;
 
     private static final String PREFERENCES = "launcher.preferences";
     // To turn on these properties, type
@@ -199,6 +214,8 @@ public final class Launcher extends Activity
 
     private static final Object sLock = new Object();
     private static int sScreen = DEFAULT_SCREEN;
+
+	private UpdateTask mUpdateInfoTask;
 
     // How long to wait before the new-shortcut animation automatically pans the workspace
     private static int NEW_APPS_ANIMATION_INACTIVE_TIMEOUT_SECONDS = 10;
@@ -356,6 +373,12 @@ public final class Launcher extends Activity
         LauncherApplication app = ((LauncherApplication)getApplication());
         mSharedPrefs = getSharedPreferences(LauncherApplication.getSharedPreferencesKey(),
                 Context.MODE_PRIVATE);
+
+        // The 'mModel.startLoader' method will use the mSharedPreferences, move
+        // up the initialization statement.
+        mSharedPreferences = getSharedPreferences("launcher_info", 0);
+        mMyPreferenceChangeListener = new MyPreferenceChangeListener();
+        mSharedPreferences.registerOnSharedPreferenceChangeListener(mMyPreferenceChangeListener);
         mModel = app.setLauncher(this);
         mIconCache = app.getIconCache();
         mDragController = new DragController(this);
@@ -454,6 +477,11 @@ public final class Launcher extends Activity
             updateAppMarketIcon(sAppMarketIcon[coi]);
         }
         if (mSearchDropTargetBar != null) {
+            if (!FeatureQuery.FEATURE_LAUNCHER_SEARCH_BOX) {
+                //if do not show search box, set invisible
+                searchVisible = false;
+                voiceVisible = false;
+            }
             mSearchDropTargetBar.onSearchPackagesChanged(searchVisible, voiceVisible);
         }
     }
@@ -773,6 +801,7 @@ public final class Launcher extends Activity
         mPaused = true;
         mDragController.cancelDrag();
         mDragController.resetLastGestureUpTime();
+        removeDialog(DIALOG_SORT);
     }
 
     @Override
@@ -1522,6 +1551,7 @@ public final class Launcher extends Activity
         }
 
         getContentResolver().unregisterContentObserver(mWidgetObserver);
+        mSharedPreferences.unregisterOnSharedPreferenceChangeListener(mMyPreferenceChangeListener);
         unregisterReceiver(mCloseSystemDialogsReceiver);
 
         mDragLayer.clearAllResizeFrames();
@@ -1640,6 +1670,10 @@ public final class Launcher extends Activity
             .setIcon(android.R.drawable.ic_menu_preferences)
             .setIntent(settings)
             .setAlphabeticShortcut('P');
+        if(!FeatureQuery.FEATURE_LAUNCHER_CUSTOM_SHOW_All_APP_OF_CT){
+            menu.add(MENU_GROUP_SORT, MENU_SORT, 0, R.string.menu_sort)
+                .setIcon(android.R.drawable.ic_menu_sort_alphabetically);
+        }
         if (!helpUrl.isEmpty()) {
             menu.add(0, MENU_HELP, 0, R.string.menu_help)
                 .setIcon(android.R.drawable.ic_menu_help)
@@ -1658,7 +1692,8 @@ public final class Launcher extends Activity
         }
         boolean allAppsVisible = (mAppsCustomizeTabHost.getVisibility() == View.VISIBLE);
         menu.setGroupVisible(MENU_GROUP_WALLPAPER, !allAppsVisible);
-
+        boolean showSortMenu = (allAppsVisible && (mAppsCustomizeTabHost.getCurrentTab() == 0));
+        menu.setGroupVisible(MENU_GROUP_SORT, showSortMenu);
         return true;
     }
 
@@ -1667,6 +1702,9 @@ public final class Launcher extends Activity
         switch (item.getItemId()) {
         case MENU_WALLPAPER_SETTINGS:
             startWallpaper();
+            return true;
+        case MENU_SORT:
+            showDialog(DIALOG_SORT);
             return true;
         }
 
@@ -1945,11 +1983,22 @@ public final class Launcher extends Activity
             intent.setSourceBounds(new Rect(pos[0], pos[1],
                     pos[0] + v.getWidth(), pos[1] + v.getHeight()));
 
+            final ComponentName componentName = intent.getComponent();
             boolean success = startActivitySafely(v, intent, tag);
 
             if (success && v instanceof BubbleTextView) {
                 mWaitingForResume = (BubbleTextView) v;
                 mWaitingForResume.setStayPressed(true);
+            }
+
+            if (componentName != null) {
+                String packageName = componentName.getPackageName();
+                String className = componentName.getClassName();
+                mUpdateInfoTask = new UpdateTask();
+				mUpdateInfoTask.execute(packageName, className);
+                if (mSharedPreferences.getInt("sortby", 0) != 0) {
+                    updateSort(packageName,className);
+                }
             }
         } else if (tag instanceof FolderInfo) {
             if (v instanceof FolderIcon) {
@@ -1964,6 +2013,27 @@ public final class Launcher extends Activity
             }
         }
     }
+
+	private class UpdateTask extends AsyncTask<String, Void, String> {
+
+            //doInBackground
+            @Override
+            protected String doInBackground(String... params) {
+                Log.i(TAG, "doInBackground(Params... params) called" + params[0] + params[1]);
+                Utilities.updateLaunchInfo(getContentResolver(),params[0],params[1]);
+                return null;
+			}
+
+
+            //onPostExecute
+            @Override
+            protected void onPostExecute(String result) {
+                Log.i(TAG, "onPostExecute called");
+
+            }
+
+    }
+
 
     public boolean onTouch(View v, MotionEvent event) {
         // this is an intercepted event being forwarded from mWorkspace;
@@ -3084,7 +3154,7 @@ public final class Launcher extends Activity
         final SearchManager searchManager =
                 (SearchManager) getSystemService(Context.SEARCH_SERVICE);
         ComponentName activityName = searchManager.getGlobalSearchActivity();
-        if (activityName != null) {
+        if (FeatureQuery.FEATURE_LAUNCHER_SEARCH_BOX && activityName != null) {
             int coi = getCurrentOrientationIndexForGlobalIcons();
             sGlobalSearchIcon[coi] = updateButtonWithIconFromExternalActivity(
                     R.id.search_button, activityName, R.drawable.ic_home_search_normal_holo,
@@ -3563,7 +3633,16 @@ public final class Launcher extends Activity
         Runnable setAllAppsRunnable = new Runnable() {
             public void run() {
                 if (mAppsCustomizeContent != null) {
-                    mAppsCustomizeContent.setApps(apps);
+                    boolean firstLoad = mSharedPreferences.getBoolean("firstload", true);
+                    if (firstLoad) {
+                        addAppInfo(apps);
+                        firstLoad = false;
+                        Editor editor = mSharedPreferences.edit();
+                        editor.putBoolean("firstload", firstLoad);
+                        editor.commit();
+                    }
+                    int sort_by = mSharedPreferences.getInt("sortby", 0);
+                    mAppsCustomizeContent.setApps(apps, sort_by);
                 }
             }
         };
@@ -3592,10 +3671,12 @@ public final class Launcher extends Activity
      * Implementation of the method from LauncherModel.Callbacks.
      */
     public void bindAppsAdded(ArrayList<ApplicationInfo> apps) {
+        addAppInfo(apps);
         setLoadOnResume();
 
         if (mAppsCustomizeContent != null) {
-            mAppsCustomizeContent.addApps(apps);
+            int sort_by = mSharedPreferences.getInt("sortby", 0);
+            mAppsCustomizeContent.addApps(apps,sort_by);
         }
     }
 
@@ -3611,7 +3692,8 @@ public final class Launcher extends Activity
         }
 
         if (mAppsCustomizeContent != null) {
-            mAppsCustomizeContent.updateApps(apps);
+            int sort_by = mSharedPreferences.getInt("sortby", 0);
+            mAppsCustomizeContent.updateApps(apps,sort_by);
         }
     }
 
@@ -3627,6 +3709,7 @@ public final class Launcher extends Activity
 
         if (mAppsCustomizeContent != null) {
             mAppsCustomizeContent.removeApps(packageNames);
+            removeAppInfoByPackage(packageNames);
         }
 
         // Notify the drag controller
@@ -3889,6 +3972,99 @@ public final class Launcher extends Activity
         }
         Log.d(TAG, "*********************");
         Log.d(TAG, "");
+    }
+
+    public void addAppInfo(ArrayList<ApplicationInfo> apps){
+
+        ContentResolver cr = getContentResolver();
+        final int N = apps.size();
+        Log.i(TAG,"addAppInfo() : size = "+N);
+        //ArrayList<ContentValues> contentValuesArray = new ArrayList<ContentValues>();
+        ContentValues[] contentValuesArray = new ContentValues[N];
+
+        for(int i=0;i<N;i++){
+            final ApplicationInfo item = apps.get(i);
+            final ContentValues contentValues = new ContentValues();
+            contentValues.put(LauncherInfo.PACKAGE_NAME, item.componentName.getPackageName());
+            contentValues.put(LauncherInfo.CLASS_NAME, item.componentName.getClassName());
+            contentValues.put(LauncherInfo.TITLE,(String)item.title);
+            //contentValuesArray.add(contentValues);
+            contentValuesArray[i]=contentValues;
+        }
+        //ContentValues[] contentValues = (ContentValues[])(contentValuesArray.toArray());
+        int count = cr.bulkInsert(LauncherInfo.CONTENT_URI, contentValuesArray);
+        Log.i(TAG,"addAppInfo() : bulkInsert count = "+count);
+    }
+
+    public void removeAppInfo(ArrayList<ApplicationInfo> apps){
+        ContentResolver cr = getContentResolver();
+        final int N = apps.size();
+        final String where = "(package_name=? AND class_name=?)";
+        String[] selectionArgs = new String[N*2];
+        StringBuilder sb = new StringBuilder();
+        for (int i=0; i<N; i++) {
+            final ApplicationInfo item = apps.get(i);
+            sb.append(where).append(" or ");
+            //In sql query statement, variables of "where" should equals
+            //the number of "selectionArgs".
+            selectionArgs[i*2] = item.componentName.getPackageName();
+            selectionArgs[i*2+1] = item.componentName.getClassName();
+        }
+        String selection = sb.substring(0, sb.lastIndexOf(" or"));
+        Log.i(TAG,"removeAppInfo(): selection="+selection+" && selectionArgs size="+selectionArgs.length);
+        cr.delete(LauncherInfo.CONTENT_URI, selection, selectionArgs);
+    }
+
+	public void removeAppInfoByPackage(ArrayList<String> packageNames){
+		ContentResolver cr = getContentResolver();
+		final int N = packageNames.size();
+		final String where = "(package_name=?)";
+		String[] selectionArgs = new String[N];
+		StringBuilder sb = new StringBuilder();
+		for (int i=0; i<N; i++) {
+			final String packageName = packageNames.get(i);
+			sb.append(where).append(" or ");
+			//In sql query statement, variables of "where" should equals
+			//the number of "selectionArgs".
+			selectionArgs[i] = packageName;
+		}
+		String selection = sb.substring(0, sb.lastIndexOf(" or"));
+		Log.i(TAG,"removeAppInfoByPackage(): selection="+selection+" && selectionArgs size="+selectionArgs.length);
+		cr.delete(LauncherInfo.CONTENT_URI, selection, selectionArgs);
+	}
+	
+    private class SortOnClickListener implements DialogInterface.OnClickListener {
+
+        public void onClick(DialogInterface dialog, int which) {
+            removeDialog(DIALOG_SORT);
+            if (which >= 0) {
+                Editor editor = mSharedPreferences.edit();
+                editor.putInt("sortby", which);
+                editor.commit();
+            }
+        }
+    }
+
+    private class MyPreferenceChangeListener implements SharedPreferences.OnSharedPreferenceChangeListener {
+
+        public void onSharedPreferenceChanged(SharedPreferences sharedPreferences,
+                String key) {
+            if(key.equals("sortby")){
+                int sortBy = sharedPreferences.getInt("sortby", 0);
+                Log.i(TAG,"onSharedPreferenceChanged(): sortby="+sortBy+" && size="+mModel.getAppsList().size());
+                //mAllAppsGrid.sortApp(mModel.getAppsList(),sortBy);
+                mAppsCustomizeContent.sortApp(sortBy);
+            }
+        }
+
+    }
+
+    public void updateSort(String packageName,String className) {
+        mAppsCustomizeContent.updateOnClick(packageName,className);
+    }
+
+    public SharedPreferences getSharedPreferences() {
+        return mSharedPreferences;
     }
 }
 

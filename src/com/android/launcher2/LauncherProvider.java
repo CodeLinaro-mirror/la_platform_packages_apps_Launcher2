@@ -79,6 +79,7 @@ public class LauncherProvider extends ContentProvider {
 
     private static final String ACTION_APPWIDGET_DEFAULT_WORKSPACE_CONFIGURE =
             "com.android.launcher.action.APPWIDGET_DEFAULT_WORKSPACE_CONFIGURE";
+    static final String LAUNCHERINFO = "launcher_info";
 
     /**
      * {@link Uri} triggered at any registered {@link android.database.ContentObserver} when
@@ -124,7 +125,7 @@ public class LauncherProvider extends ContentProvider {
 
     private static long dbInsertAndCheck(DatabaseHelper helper,
             SQLiteDatabase db, String table, String nullColumnHack, ContentValues values) {
-        if (!values.containsKey(LauncherSettings.Favorites._ID)) {
+        if (TABLE_FAVORITES.equals(table) && !values.containsKey(LauncherSettings.Favorites._ID)) {
             throw new RuntimeException("Error: attempting to add item without specifying an id");
         }
         return db.insert(table, nullColumnHack, values);
@@ -294,6 +295,13 @@ public class LauncherProvider extends ContentProvider {
                     "displayMode INTEGER" +
                     ");");
 
+            db.execSQL("CREATE TABLE launcher_info (" +
+                    "_id INTEGER PRIMARY KEY," +
+                    "package_name TEXT," +
+                    "class_name TEXT," +
+                    "title TEXT," +
+                    "launch_count INTEGER DEFAULT 0" +
+                    ");");
             // Database was just created, so wipe any previous widgets
             if (mAppWidgetHost != null) {
                 mAppWidgetHost.deleteHost();
@@ -491,7 +499,16 @@ public class LauncherProvider extends ContentProvider {
                 loadFavorites(db, R.xml.update_workspace);
                 version = 9;
             }
-
+            if(version < 10){
+                db.execSQL("CREATE TABLE launcher_info (" +
+                        "_id INTEGER PRIMARY KEY," +
+                        "package_name TEXT," +
+                        "class_name TEXT," +
+                        "title TEXT," +
+                        "launch_count INTEGER DEFAULT 0" +
+                        ");");
+                version = 10;
+            }
             // We bumped the version three time during JB, once to update the launch flags, once to
             // update the override for the default launch animation and once to set the mimetype
             // to improve startup performance
@@ -506,7 +523,16 @@ public class LauncherProvider extends ContentProvider {
             if (version != DATABASE_VERSION) {
                 Log.w(TAG, "Destroying all old data.");
                 db.execSQL("DROP TABLE IF EXISTS " + TABLE_FAVORITES);
+                db.execSQL("DROP TABLE IF EXISTS " + LAUNCHERINFO);
                 onCreate(db);
+            }
+        }
+
+        @Override
+        public void onDowngrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+            Log.i(TAG,"Down grade version from " + oldVersion+" to " + newVersion);
+            if (oldVersion > 9 && newVersion <= 9) {
+                db.execSQL("DROP TABLE IF EXISTS " + LAUNCHERINFO);
             }
         }
 
