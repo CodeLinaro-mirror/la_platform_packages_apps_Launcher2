@@ -638,8 +638,8 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
             final String packageName = appInfo.componentName.getPackageName();
             final String className = appInfo.componentName.getClassName();
-			mUpdateInfoTask = new UpdateTask();
-			mUpdateInfoTask.execute(packageName, className);
+            mUpdateInfoTask = new UpdateTask();
+            mUpdateInfoTask.execute(packageName, className);
 
             if(mMode==SORT_BY_FAVORITE){
                 updateOnClick(packageName,className);
@@ -684,7 +684,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
 
         }
 
-	}
+    }
 
     public boolean onKey(View v, int keyCode, KeyEvent event) {
         return FocusHelper.handleAppsCustomizeKeyEvent(v,  keyCode, event);
@@ -1954,42 +1954,42 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     private void removeAppsWithPackageNameWithoutInvalidate(ArrayList<String> packageNames) {
         // loop through all the package names and remove apps that have the same package name
         for (String pn : packageNames) {
-			// first, check ctFirstPageApps
-			int removeCTFirstPageIndex = findAppByPackage(ctFirstPageApps, pn);
+            // first, check ctFirstPageApps
+            int removeCTFirstPageIndex = findAppByPackage(ctFirstPageApps, pn);
             while (removeCTFirstPageIndex > -1) {
                 ctFirstPageApps.remove(removeCTFirstPageIndex);
                 removeCTFirstPageIndex = findAppByPackage(ctFirstPageApps, pn);
             }
-			// second, check ctApps
-			int removeCTIndex = findAppByPackage(ctApps, pn);
+            // second, check ctApps
+            int removeCTIndex = findAppByPackage(ctApps, pn);
             while (removeCTIndex > -1) {
                 ctApps.remove(removeCTIndex);
                 removeCTIndex = findAppByPackage(ctApps, pn);
             }
-			// third, check mApps
-			int removeIndex = findAppByPackage(mApps, pn);
+            // third, check mApps
+            int removeIndex = findAppByPackage(mApps, pn);
             while (removeIndex > -1) {
                 mApps.remove(removeIndex);
                 removeIndex = findAppByPackage(mApps, pn);
             }
-        }		
+        }
     }
-	
+    
     public void removeApps(ArrayList<String> packageNames) {
-		for (String pkgName : packageNames) {
-			Iterator<ApplicationInfo> iter = mPreAppList.iterator();
-        	while (iter.hasNext()) {
-            	final ApplicationInfo info = iter.next();
-				if (pkgName.equals(info.componentName.getPackageName())) {
-					iter.remove();
-				}
-        	}
-		}
+        for (String pkgName : packageNames) {
+            Iterator<ApplicationInfo> iter = mPreAppList.iterator();
+            while (iter.hasNext()) {
+                final ApplicationInfo info = iter.next();
+                if (pkgName.equals(info.componentName.getPackageName())) {
+                    iter.remove();
+                }
+            }
+        }
         removeAppsWithPackageNameWithoutInvalidate(packageNames);
         updatePageCounts();
         invalidateOnDataChange();
     }
-	
+    
     public void updateApps(ArrayList<ApplicationInfo> list, int sortBy) {
         // We remove and re-add the updated applications list because it's properties may have
         // changed (ie. the title), and this will ensure that the items will be in their proper

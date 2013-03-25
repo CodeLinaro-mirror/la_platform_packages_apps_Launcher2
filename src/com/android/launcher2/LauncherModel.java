@@ -2461,7 +2461,7 @@ public class LauncherModel extends BroadcastReceiver {
             }
         };
     }
-	public static final Comparator<ApplicationInfo> getAppCountComparator() {
+    public static final Comparator<ApplicationInfo> getAppCountComparator() {
         final Collator collator = Collator.getInstance();
         return new Comparator<ApplicationInfo>() {
             public final int compare(ApplicationInfo a, ApplicationInfo b) {
@@ -2476,7 +2476,7 @@ public class LauncherModel extends BroadcastReceiver {
                 }
                 return result;
             }
-        };		
+        };
     }
     public static final Comparator<ApplicationInfo> APP_INSTALL_TIME_COMPARATOR
             = new Comparator<ApplicationInfo>() {

@@ -215,7 +215,7 @@ public final class Launcher extends Activity
     private static final Object sLock = new Object();
     private static int sScreen = DEFAULT_SCREEN;
 
-	private UpdateTask mUpdateInfoTask;
+    private UpdateTask mUpdateInfoTask;
 
     // How long to wait before the new-shortcut animation automatically pans the workspace
     private static int NEW_APPS_ANIMATION_INACTIVE_TIMEOUT_SECONDS = 10;
@@ -1995,7 +1995,7 @@ public final class Launcher extends Activity
                 String packageName = componentName.getPackageName();
                 String className = componentName.getClassName();
                 mUpdateInfoTask = new UpdateTask();
-				mUpdateInfoTask.execute(packageName, className);
+                mUpdateInfoTask.execute(packageName, className);
                 if (mSharedPreferences.getInt("sortby", 0) != 0) {
                     updateSort(packageName,className);
                 }
@@ -2014,7 +2014,7 @@ public final class Launcher extends Activity
         }
     }
 
-	private class UpdateTask extends AsyncTask<String, Void, String> {
+    private class UpdateTask extends AsyncTask<String, Void, String> {
 
             //doInBackground
             @Override
@@ -2022,7 +2022,7 @@ public final class Launcher extends Activity
                 Log.i(TAG, "doInBackground(Params... params) called" + params[0] + params[1]);
                 Utilities.updateLaunchInfo(getContentResolver(),params[0],params[1]);
                 return null;
-			}
+            }
 
 
             //onPostExecute
@@ -4043,24 +4043,24 @@ public final class Launcher extends Activity
         cr.delete(LauncherInfo.CONTENT_URI, selection, selectionArgs);
     }
 
-	public void removeAppInfoByPackage(ArrayList<String> packageNames){
-		ContentResolver cr = getContentResolver();
-		final int N = packageNames.size();
-		final String where = "(package_name=?)";
-		String[] selectionArgs = new String[N];
-		StringBuilder sb = new StringBuilder();
-		for (int i=0; i<N; i++) {
-			final String packageName = packageNames.get(i);
-			sb.append(where).append(" or ");
-			//In sql query statement, variables of "where" should equals
-			//the number of "selectionArgs".
-			selectionArgs[i] = packageName;
-		}
-		String selection = sb.substring(0, sb.lastIndexOf(" or"));
-		Log.i(TAG,"removeAppInfoByPackage(): selection="+selection+" && selectionArgs size="+selectionArgs.length);
-		cr.delete(LauncherInfo.CONTENT_URI, selection, selectionArgs);
-	}
-	
+    public void removeAppInfoByPackage(ArrayList<String> packageNames){
+        ContentResolver cr = getContentResolver();
+        final int N = packageNames.size();
+        final String where = "(package_name=?)";
+        String[] selectionArgs = new String[N];
+        StringBuilder sb = new StringBuilder();
+        for (int i=0; i<N; i++) {
+            final String packageName = packageNames.get(i);
+            sb.append(where).append(" or ");
+            //In sql query statement, variables of "where" should equals
+            //the number of "selectionArgs".
+            selectionArgs[i] = packageName;
+        }
+        String selection = sb.substring(0, sb.lastIndexOf(" or"));
+        Log.i(TAG,"removeAppInfoByPackage(): selection="+selection+" && selectionArgs size="+selectionArgs.length);
+        cr.delete(LauncherInfo.CONTENT_URI, selection, selectionArgs);
+    }
+
     private class SortOnClickListener implements DialogInterface.OnClickListener {
 
         public void onClick(DialogInterface dialog, int which) {
