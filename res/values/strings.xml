@@ -280,4 +280,47 @@ s -->
         <item>Sort by alphabet</item>
         <item>Sort by favorite</item>
     </string-array>
+    <string-array name="pre_install_class">
+        <item>com.android.contacts.activities.DialtactsActivity</item>
+        <item>com.android.browser.BrowserActivity</item>
+        <item>com.cmcc.monternet.cmccMonternet</item>
+        <item>com.android.deskclock.DeskClock</item>
+        <item>com.android.contacts.activities.PeopleActivity</item>
+        <item>com.android.mms.ui.ConversationList</item>
+        <item>com.android.MyFavorites.MyFavorites</item>
+        <item>com.android.email.activity.Welcome</item>
+        <item>com.android.qrdfileexplorer.QRDFileExplorer</item>
+        <item>com.android.calendar.AllInOneActivity</item>
+        <item>com.android.settings.Settings</item>
+        <item>com.android.music.MusicBrowserActivity</item>
+        <item>com.android.music.VideoBrowserActivity</item>
+        <item>com.android.gallery3d.app.Gallery</item>
+        <item>com.android.camera.CameraLauncher</item>
+        <item>com.chinamobile.cmccwifi.WelcomeActivity</item>
+        <item>com.cmcc.homepage.homePage</item>
+        <item>com.cmcc.mobilevideo.StartActivity</item>
+        <item>cn.com.fetion.android.ui.activities.StartActivity</item>
+        <item>com.huawei.pisa.activity.WelcomeActivity</item>
+        <item>com.ophone.reader.ui.Loading</item>
+        <item>com.aspire.mm.app.HotSaleActivity</item>
+        <item>com.android.cmcc.service.CmccServer</item>
+        <item>cn.emagsoftware.gamehall.GameHallShowcase</item>
+        <item>cmccwm.mobilemusic.ui.activity.PreSplashActivity</item>
+        <item>com.android.calculator2.Calculator</item>
+        <item>com.example.android.notepad.NotesList</item>
+        <item>com.android.profile.ProfileMain</item>
+        <item>com.android.soundrecorder.SoundRecorder</item>
+        <item>com.android.quicksearchbox.SearchActivity</item>
+        <item>com.quicinc.fmradio.FMRadio</item>
+        <item>com.dean.areasearch.AreaSearchFirstPage</item>
+        <item>com.android.backup.MainBackUpActivity</item>
+        <item>com.android.firewall.FirewallActivity</item>
+        <item>com.android.providers.downloads.ui.DownloadList</item>
+        <item>com.android.videoeditor.ProjectsActivity</item>
+        <item>com.android.voicedialer.VoiceDialerActivity</item>
+        <item>com.android.stk.StkLauncherActivity</item>
+        <item>com.arcsoft.camera365.ArcCamera</item>
+        <item>com.arcsoft.snsalbum.Launcher</item>
+        <item>com.arcsoft.perfect365.NewPerfect365Activity</item>
+    </string-array>
 </resources>
