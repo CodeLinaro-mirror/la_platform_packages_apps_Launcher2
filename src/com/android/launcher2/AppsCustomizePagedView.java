@@ -338,7 +338,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     private static final String[] SORT_PROJECTION = { LauncherInfo.CLASS_NAME, LauncherInfo.LAUNCH_COUNT };
 
     // For fix location function
-    private static final String PRE_PACKAGE_NAME = "com.android.launcher.res";
+    private static final String PRE_PACKAGE_NAME = "com.android.launcher";
     private static final String PRE_CLASS_IDENTIFIER = "pre_install_class";
     private static final String CT_CLASS_IDENTIFIER = "ct_install_class";
     private static final String CT_FIRSTPAGE_IDENTIFIER = "ct_firstpage_app";
