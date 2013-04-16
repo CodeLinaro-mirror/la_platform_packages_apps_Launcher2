@@ -286,7 +286,7 @@ s -->
         <item>com.cmcc.monternet.cmccMonternet</item>
         <item>com.android.deskclock.DeskClock</item>
         <item>com.android.contacts.activities.PeopleActivity</item>
-        <item>com.android.mms.ui.ConversationList</item>
+        <item>com.android.mms.ui.ModeChooser</item>
         <item>com.android.MyFavorites.MyFavorites</item>
         <item>com.android.email.activity.Welcome</item>
         <item>com.android.qrdfileexplorer.QRDFileExplorer</item>
