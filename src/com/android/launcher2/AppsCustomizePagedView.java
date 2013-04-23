@@ -1999,6 +1999,36 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         if (mPreInstallConfig) {
             removePreInstallApps();
         }
+        
+        // remove appinfo if list contains preinstallapk
+        ArrayList<ApplicationInfo> preList = new ArrayList<ApplicationInfo>();        
+        ArrayList<String> preListInArray = new ArrayList<String>();
+        for(int i = 0; i< list.size(); i++){
+            ApplicationInfo info = list.get(i);
+            for(String preClass: mPreClassArray){
+                if(preClass.equals(info.componentName.getClassName())){
+                    preList.add(info);
+                    preListInArray.add(preClass);
+                }
+            }
+        }
+        list.removeAll(preList);
+        
+        // remove appinfo if mPreAppList contains list because the list item is newer
+        for (String className : preListInArray) {
+            Iterator<ApplicationInfo> iter = mPreAppList.iterator();
+            while (iter.hasNext()) {
+                final ApplicationInfo info = iter.next();
+                if (className.equals(info.componentName.getClassName())) {
+                    iter.remove();
+                }
+            }
+        }
+
+        // add new appinfo into mPreAppList
+        mPreAppList.addAll(preList);
+        Collections.sort(mPreAppList, PREAPP_CT_COMPARATOR);
+        
         addAppsWithoutInvalidate(list,sortBy);
         mLauncher.addAppInfo(list);
         if (mPreInstallConfig) {
