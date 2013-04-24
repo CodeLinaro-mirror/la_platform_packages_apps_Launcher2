@@ -293,7 +293,7 @@ s -->
         <item>com.android.calendar.AllInOneActivity</item>
         <item>com.android.settings.Settings</item>
         <item>com.android.music.MusicBrowserActivity</item>
-        <item>com.android.music.VideoBrowserActivity</item>
+        <item>com.android.music.VideoGallery</item>
         <item>com.android.gallery3d.app.Gallery</item>
         <item>com.android.camera.CameraLauncher</item>
         <item>com.chinamobile.cmccwifi.WelcomeActivity</item>
