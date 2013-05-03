@@ -21,15 +21,40 @@ import com.android.launcher.R;
 import android.app.Activity;
 import android.app.DialogFragment;
 import android.app.Fragment;
+import android.content.Intent;
+import android.content.pm.PackageManager.NameNotFoundException;
+import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.Window;
 
 public class WallpaperChooser extends Activity {
     @SuppressWarnings("unused")
     private static final String TAG = "Launcher.WallpaperChooser";
+    private static final String INTENT_EXTRA = "packagename";
 
     @Override
     public void onCreate(Bundle icicle) {
         super.onCreate(icicle);
+        Intent intent = getIntent();
+        String packageName = null;
+        if (intent != null) {
+            packageName = intent.getStringExtra(INTENT_EXTRA);
+        }
+        try {
+            if (!TextUtils.isEmpty(packageName)) {
+                // Get match title for selected wallpaper chooser.
+                ApplicationInfo info = getPackageManager().getApplicationInfo(packageName, 0);
+                if (info != null && info.loadLabel(getPackageManager()) != null) {
+                    String title = info.loadLabel(getPackageManager()).toString();
+                    setTitle(title);
+                }
+            }
+        } catch (NameNotFoundException e) {
+            e.printStackTrace();
+        }
+        WallpaperChooserDialogFragment.setExtraWallpaperPackageName(packageName);
+
         setContentView(R.layout.wallpaper_chooser_base);
 
         Fragment fragmentView =
