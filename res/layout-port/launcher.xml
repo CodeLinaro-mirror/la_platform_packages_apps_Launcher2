@@ -52,6 +52,10 @@
             android:layout_gravity="bottom"
             android:layout_marginBottom="@dimen/button_bar_height" />
 
+        <include
+            android:id="@+id/qsb_bar"
+            layout="@layout/qsb_bar" />
+
         <!-- The workspace contains 5 screens of cells -->
         <com.android.launcher2.Workspace
             android:id="@+id/workspace"
@@ -80,10 +84,6 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/button_bar_height_plus_padding"
             android:layout_gravity="bottom" />
-
-        <include
-            android:id="@+id/qsb_bar"
-            layout="@layout/qsb_bar" />
 
         <!-- The Workspace cling must appear under the AppsCustomizePagedView below to ensure
              that it is still visible during the transition to AllApps and doesn't overlay on
