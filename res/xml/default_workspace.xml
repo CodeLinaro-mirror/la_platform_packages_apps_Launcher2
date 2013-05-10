@@ -44,17 +44,15 @@
         launcher:screen="4"
         launcher:x="4"
         launcher:y="0" />
-
     <appwidget
-        launcher:packageName="com.android.settings"
-        launcher:className="com.android.settings.widget.SettingsAppWidgetProvider"
+        launcher:packageName="com.android.calendar"
+        launcher:className="com.android.calendar.widget.CalendarAppWidgetProvider"
         launcher:container="-100"
-        launcher:screen="1"
+        launcher:screen="0"
         launcher:spanX="4"
-        launcher:spanY="1"
+        launcher:spanY="4"
         launcher:x="0"
         launcher:y="0" />
-
     <appwidget
         launcher:packageName="com.android.deskclock"
         launcher:className="com.android.alarmclock.AnalogAppWidgetProvider"
@@ -63,8 +61,16 @@
         launcher:spanX="2"
         launcher:spanY="2"
         launcher:x="1"
-        launcher:y="0" />
-        
+        launcher:y="0" />             
+    <appwidget
+        launcher:packageName="com.android.quicksearchbox"
+        launcher:className="com.android.quicksearchbox.SearchWidgetProvider"
+        launcher:container="-100"
+        launcher:screen="2"
+        launcher:spanX="4"
+        launcher:spanY="1"
+        launcher:x="0"
+        launcher:y="2" />        
     <favorite
         launcher:packageName="com.android.email"
         launcher:className="com.android.email.activity.Welcome"
@@ -72,7 +78,6 @@
         launcher:screen="2"
         launcher:x="0"
         launcher:y="3" />
-
     <favorite
         launcher:packageName="com.android.calendar"
         launcher:className="com.android.calendar.AllInOneActivity"
@@ -81,15 +86,15 @@
         launcher:x="1"
         launcher:y="3" />
     <favorite
-        launcher:packageName="com.android.deskclock"
-        launcher:className="com.android.deskclock.DeskClock"
+        launcher:packageName="com.android.settings"
+        launcher:className="com.android.settings.Settings"
         launcher:container="-100"
         launcher:screen="2"
         launcher:x="2"
-        launcher:y="3" />
+        launcher:y="3" />    
     <favorite
-        launcher:packageName="com.android.settings"
-        launcher:className="com.android.settings.Settings"
+        launcher:packageName="com.android.deskclock"
+        launcher:className="com.android.deskclock.DeskClock"
         launcher:container="-100"
         launcher:screen="2"
         launcher:x="3"
