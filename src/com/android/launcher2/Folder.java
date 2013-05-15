@@ -484,7 +484,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
         oa.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
-                onCloseComplete();
+                //onCloseComplete();
                 setLayerType(LAYER_TYPE_NONE, null);
                 mState = STATE_SMALL;
             }
@@ -506,6 +506,7 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
                 oa.start();
             }
         });
+        onCloseComplete();
     }
 
     void notifyDataSetChanged() {
@@ -674,11 +675,13 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     };
 
     public void completeDragExit() {
+    	// Because of not using animation callback, so we judge this in advance.
+    	mRearrangeOnClose = true;
         mLauncher.closeFolder();
         mCurrentDragInfo = null;
         mCurrentDragView = null;
         mSuppressOnAdd = false;
-        mRearrangeOnClose = true;
+        //mRearrangeOnClose = true;
     }
 
     public void onDragExit(DragObject d) {
@@ -708,6 +711,10 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
             }
         }
 
+        // Because of not using animation callback, so we judge this in advance
+        mDragInProgress = false;
+        mCurrentDragInfo = null;
+        
         if (target != this) {
             if (mOnExitAlarm.alarmPending()) {
                 mOnExitAlarm.cancelAlarm();
@@ -715,9 +722,9 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
             }
         }
         mDeleteFolderOnDropCompleted = false;
-        mDragInProgress = false;
+        //mDragInProgress = false;
         mItemAddedBackToSelfViaIcon = false;
-        mCurrentDragInfo = null;
+        //mCurrentDragInfo = null;
         mCurrentDragView = null;
         mSuppressOnAdd = false;
 
