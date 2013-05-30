@@ -559,7 +559,30 @@ public class Workspace extends SmoothPagedView
         }
 
         // Get the canonical child id to uniquely represent this view in this screen
-        int childId = LauncherModel.getCellLayoutChildId(container, screen, x, y, spanX, spanY);
+        int childId = -1;
+        /**
+         * M: Fix IllegalArgumentException when onRestoreInstanceState called in
+         * finishBindingItems. There is saved state in appwidget host
+         * view(android.appwidget.AppWidgetHostView$ParcelableSparseArray), but
+         * shortcut has no saved state, use default. 
+         * 
+         * Launcher use the child position to generate view id, for example, the id of 
+         * the first child in the center cell of workspace will be 0x9c020000, 
+         * whatever it is a shortcut or widget. 
+         * 
+         * When user add a widget in the center workspace, then remove the package of 
+         * this widget in settings, install a shortcut to the center workspace,
+         * the shortcut will has the same id as the previous moved widget.
+         * 
+         * Make different id for widget and shortcut to distinguish this.
+         */
+        if (child instanceof AppWidgetHostView
+                && container == LauncherSettings.Favorites.CONTAINER_DESKTOP) {
+            childId = LauncherModel.getCellLayoutChildId(container + 1, screen, x, y, spanX, spanY);
+        } else {
+            childId = LauncherModel.getCellLayoutChildId(container, screen, x, y, spanX, spanY);
+        }
+        
         boolean markCellsAsOccupied = !(child instanceof Folder);
         if (!layout.addViewToCellLayout(child, insert ? 0 : -1, childId, lp, markCellsAsOccupied)) {
             // TODO: This branch occurs when the workspace is adding views
