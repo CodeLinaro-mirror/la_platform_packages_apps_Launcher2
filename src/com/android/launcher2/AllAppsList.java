@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2008 The Android Open Source Project
+ * Copyright (c) 2013, The Linux Foundation. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,6 +26,7 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.os.SystemProperties;
 
 
 /**
@@ -45,6 +47,15 @@ class AllAppsList {
     public ArrayList<ApplicationInfo> modified = new ArrayList<ApplicationInfo>();
 
     private IconCache mIconCache;
+    private boolean mMail189Installed = false; //Mail189 client
+    private boolean mQCMail189Installed = true; //Qualcomm Mail189 app
+    private ApplicationInfo mQCMail189Info;
+    public static final String QC_MAIL_PACKAGE_NAME = "com.qualcomm.mail189";
+    public static final String QC_MAIL_CLASS_NAME = "com.qualcomm.mail189.Mail189Activity";
+    public static final String MAIL189_PACKAGE_NAME = "com.corp21cn.mail189";
+    public static final String LAUNCHER_CONTROL_MAIL189 = "persist.env.launcher.mail189";
+    public static final boolean mMail189Enabled =
+        SystemProperties.getBoolean(LAUNCHER_CONTROL_MAIL189, false);
 
     /**
      * Boring constructor.
@@ -62,6 +73,21 @@ class AllAppsList {
     public void add(ApplicationInfo info) {
         if (findActivity(data, info.componentName)) {
             return;
+        }
+        if(mMail189Enabled) {
+            if (info.componentName.getPackageName().equals(MAIL189_PACKAGE_NAME)) {
+                mMail189Installed = true;
+                if (mQCMail189Installed && mQCMail189Info != null) {
+                    removed.add(mQCMail189Info);
+                    data.remove(mQCMail189Info);
+                }
+            } else if (info.componentName.getPackageName().equals(QC_MAIL_PACKAGE_NAME)) {
+                mQCMail189Installed = true;
+                mQCMail189Info = info;
+                if (mMail189Installed) {
+                    return;
+                }
+            }
         }
         data.add(info);
         added.add(info);
@@ -99,18 +125,32 @@ class AllAppsList {
     /**
      * Remove the apps for the given apk identified by packageName.
      */
-    public void removePackage(String packageName) {
+    public void removePackage(String packageName, boolean isRemove) {
         final List<ApplicationInfo> data = this.data;
         for (int i = data.size() - 1; i >= 0; i--) {
             ApplicationInfo info = data.get(i);
             final ComponentName component = info.intent.getComponent();
             if (packageName.equals(component.getPackageName())) {
+                if(mMail189Enabled) {
+                    if (packageName.equals(QC_MAIL_PACKAGE_NAME)) {
+                        mQCMail189Installed = false;
+                        mQCMail189Info = null;
+                    } else if (MAIL189_PACKAGE_NAME.equals(packageName)) {
+                        mMail189Installed = false;
+                        if (mQCMail189Installed && mQCMail189Info != null) {
+                            add(mQCMail189Info);
+                        }
+                    }
+                }
                 removed.add(info);
                 data.remove(i);
+                if(isRemove){
+                    mIconCache.remove(component);
+                }
             }
         }
         // This is more aggressive than it needs to be.
-        mIconCache.flush();
+        //mIconCache.flush();
     }
 
     /**
