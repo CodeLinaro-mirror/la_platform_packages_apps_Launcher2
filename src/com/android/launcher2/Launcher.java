@@ -2104,7 +2104,17 @@ public final class Launcher extends Activity
     boolean startActivitySafely(View v, Intent intent, Object tag) {
         boolean success = false;
         try {
-            success = startActivity(v, intent, tag);
+            if(AllAppsList.mMail189Enabled && intent.getComponent() != null
+                && intent.getComponent().getPackageName().equals(AllAppsList.MAIL189_PACKAGE_NAME)){
+                Intent i = new Intent(Intent.ACTION_MAIN);
+                i.addCategory(Intent.CATEGORY_LAUNCHER);
+                ComponentName cn = new ComponentName(AllAppsList.QC_MAIL_PACKAGE_NAME,
+                    AllAppsList.QC_MAIL_CLASS_NAME);
+                i.setComponent(cn);
+                success = startActivity(v, i, tag);
+            } else {
+                success = startActivity(v, intent, tag);
+            }
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, R.string.activity_not_found, Toast.LENGTH_SHORT).show();
             Log.e(TAG, "Unable to launch. tag=" + tag + " intent=" + intent, e);
