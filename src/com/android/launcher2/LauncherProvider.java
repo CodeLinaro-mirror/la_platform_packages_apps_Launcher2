@@ -82,6 +82,11 @@ public class LauncherProvider extends ContentProvider {
             "com.android.launcher.action.APPWIDGET_DEFAULT_WORKSPACE_CONFIGURE";
     static final String LAUNCHERINFO = "launcher_info";
 
+    private static final String LAUNCHER_SHORTCUT = "persist.env.launcher.shortcut";
+
+    private static final boolean LAUNCHER_SHORTCUT_ENABLED =
+        SystemProperties.getBoolean(LAUNCHER_SHORTCUT, false);
+
     /**
      * {@link Uri} triggered at any registered {@link android.database.ContentObserver} when
      * {@link AppWidgetHost#deleteHost()} is called during database creation.
@@ -216,7 +221,12 @@ public class LauncherProvider extends ContentProvider {
 
             // Use default workspace resource if none provided
             if (workspaceResId == 0) {
-                workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID, R.xml.default_workspace);
+                if(!LAUNCHER_SHORTCUT_ENABLED)
+                    workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
+                        R.xml.default_workspace);
+                else
+                    workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
+                        R.xml.ct_default_workspace);
             }
 
             // Populate favorites table with initial favorites
