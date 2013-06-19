@@ -930,14 +930,20 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
      * Return true if a tap at (x, y) should trigger a flip to the previous page.
      */
     protected boolean hitsPreviousPage(float x, float y) {
-        return (x < getRelativeChildOffset(mCurrentPage) - mPageSpacing);
+        if (mCurrentPage >= 0 && mCurrentPage < getPageCount()) {
+            return (x < getRelativeChildOffset(mCurrentPage) - mPageSpacing);
+        }
+        return false;
     }
 
     /**
      * Return true if a tap at (x, y) should trigger a flip to the next page.
      */
     protected boolean hitsNextPage(float x, float y) {
-        return  (x > (getMeasuredWidth() - getRelativeChildOffset(mCurrentPage) + mPageSpacing));
+        if (mCurrentPage >= 0 && mCurrentPage < getPageCount()) {
+            return  (x > (getMeasuredWidth() - getRelativeChildOffset(mCurrentPage) + mPageSpacing));
+        }
+        return false;
     }
 
     @Override
