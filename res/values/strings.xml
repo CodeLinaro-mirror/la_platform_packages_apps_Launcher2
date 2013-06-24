@@ -319,7 +319,7 @@ s -->
         <item>com.android.videoeditor.ProjectsActivity</item>
         <item>com.android.voicedialer.VoiceDialerActivity</item>
         <item>com.android.stk.StkLauncherActivity</item>
-        <item>com.arcsoft.camera365.ArcCamera</item>
+        <item>com.arcsoft.camerahawk.ArcCamera</item>
         <item>com.arcsoft.snsalbum.Launcher</item>
         <item>com.arcsoft.perfect365.NewPerfect365Activity</item>
     </string-array>
