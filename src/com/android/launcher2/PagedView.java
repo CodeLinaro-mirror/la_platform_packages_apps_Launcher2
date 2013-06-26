@@ -1305,6 +1305,14 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
                     snapToDestination();
                 }
             } else {
+                /*
+                 * M: Handle special wrong case, the child stop in the middle,
+                 * we need to snap it to destination, but we have no
+                 * efficient way to detect this case, so do the snap process
+                 * all the way, this has no side effect because the distance
+                 * will be 0 if it is a normal case.
+                 */
+                snapToDestination();
                 onUnhandledTap(ev);
             }
             mTouchState = TOUCH_STATE_REST;
@@ -1722,6 +1730,12 @@ public abstract class PagedView extends ViewGroup implements ViewGroup.OnHierarc
 
             // Load any pages that are necessary for the current window of views
             loadAssociatedPages(mCurrentPage, immediateAndOnly);
+            /*
+             * M: The scroller is force finished at the very begin, sometimes the
+             * page will stop in the middle, we need to snap it to the right
+             * destination to make pages position to the bounds.
+             */
+            snapToDestination();
             requestLayout();
         }
     }
