@@ -18,9 +18,13 @@ package com.android.launcher2;
 
 import java.util.Random;
 
+import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.graphics.Bitmap;
@@ -301,4 +305,48 @@ final class Utilities {
         contentValues.put(LauncherInfo.LAUNCH_COUNT, ++count);
         contentResolver.update(LauncherInfo.CONTENT_URI, contentValues, selection, selectionArgs);
     }
+
+    /**
+     * M: Check whether the given component name is enabled.
+     * 
+     * @param context
+     * @param cmpName
+     * @return true if the component is in default or enable state, and the application is also in default or enable state,
+     *         false if in disable or disable user state.
+     */
+    static boolean isComponentEnabled(final Context context, final ComponentName cmpName) {
+        final String pkgName = cmpName.getPackageName();
+        final PackageManager pm = context.getPackageManager();
+        // Check whether the package has been uninstalled.
+        PackageInfo pInfo = null;
+        try {
+            pInfo = pm.getPackageInfo(pkgName, 0);
+        } catch (NameNotFoundException e) {
+            Log.i(TAG, "isComponentEnabled NameNotFoundException: pkgName = " + pkgName);
+        }
+
+        if (pInfo == null) {
+            Log.d(TAG, "isComponentEnabled return false because package " + pkgName + " has been uninstalled!");
+            return false;
+        }
+
+        final int pkgEnableState = pm.getApplicationEnabledSetting(pkgName);
+        
+        Log.d(TAG, "isComponentEnabled: cmpName = " + cmpName + ",pkgEnableState = " + pkgEnableState);
+        
+        if (pkgEnableState == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                || pkgEnableState == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+            final int cmpEnableState = pm.getComponentEnabledSetting(cmpName);
+            
+            Log.d(TAG, "isComponentEnabled: cmpEnableState = " + cmpEnableState);
+
+            if (cmpEnableState == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                    || cmpEnableState == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
 }

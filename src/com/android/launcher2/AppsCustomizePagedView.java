@@ -1922,7 +1922,18 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         for (int i = 0; i < length; ++i) {
             ApplicationInfo info = list.get(i);
             if (ItemInfo.getPackageName(info.intent).equals(packageName)) {
-                return i;
+                /// M: we only remove items whose component is in disable state,
+                /// this is add to deal the case that there are more than one
+                /// activities with LAUNCHER category, and one of them is
+                /// disabled may cause all activities removed from app list.
+                final boolean isComponentEnabled = Utilities.isComponentEnabled(getContext(),
+                        info.intent.getComponent());
+                Log.d(TAG, "findAppByPackage: i = " + i + ",name = "
+                        + info.intent.getComponent() + ",isComponentEnabled = "
+                        + isComponentEnabled);
+                if (!isComponentEnabled) {
+                    return i;
+                }
             }
         }
         return -1;
@@ -1980,7 +1991,8 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
             Iterator<ApplicationInfo> iter = mPreAppList.iterator();
             while (iter.hasNext()) {
                 final ApplicationInfo info = iter.next();
-                if (pkgName.equals(info.componentName.getPackageName())) {
+                final boolean isComponentEnabled = Utilities.isComponentEnabled(getContext(), info.componentName);
+                if (!isComponentEnabled && pkgName.equals(info.componentName.getPackageName())) {
                     iter.remove();
                 }
             }
