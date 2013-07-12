@@ -1896,11 +1896,6 @@ public final class Launcher extends Activity
         final Intent pickWallpaper = new Intent(Intent.ACTION_SET_WALLPAPER);
         Intent chooser = Intent.createChooser(pickWallpaper,
                 getText(R.string.chooser_wallpaper));
-        // Use the resource name instead of the title text for locale reason.
-        // Now the title of ChooseActivity can be translated when locale change.
-        String packageName = this.getComponentName().getPackageName();
-        String titleResoureName = packageName + ":string/chooser_wallpaper";
-        chooser.putExtra(Intent.EXTRA_TITLE, titleResoureName);
         // NOTE: Adds a configure option to the chooser if the wallpaper supports it
         //       Removed in Eclair MR1
 //        WallpaperManager wm = (WallpaperManager)
