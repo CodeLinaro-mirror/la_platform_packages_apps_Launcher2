@@ -816,6 +816,8 @@ public class LauncherModel extends BroadcastReceiver {
                     callbacks.bindSearchablesChanged();
                 }
             }
+        } else if ("intent.action.PACKAGE_LATER_SCANNED".equals(action)) {
+            forceReload();
         }
     }
 
