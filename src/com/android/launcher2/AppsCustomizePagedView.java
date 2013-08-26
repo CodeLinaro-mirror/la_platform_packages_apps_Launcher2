@@ -1788,6 +1788,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     }
 
     public void removeApps(ArrayList<ApplicationInfo> appInfos) {
+        mPreAppList.removeAll(appInfos);
         removeAppsWithoutInvalidate(appInfos);
         updatePageCountsAndInvalidateData();
 
