@@ -41,6 +41,7 @@ import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
+import android.os.SystemProperties;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.Gravity;
@@ -156,7 +157,8 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         PagedViewIcon.PressedCallback, PagedViewWidget.ShortPressListener,
         LauncherTransitionable {
     static final String TAG = "AppsCustomizePagedView";
-    private static final boolean SHOW_CTAPP_FEATRUE = false;
+    private static final boolean SHOW_CTAPP_FEATRUE =
+            SystemProperties.getBoolean("persist.env.launcher.page", false);
 
     /**
      * The different content types that this paged view can show.
@@ -405,6 +407,9 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         mNumWidgetPages = (int) Math.ceil(mWidgets.size() /
                 (float) (mWidgetCountX * mWidgetCountY));
         mNumAppsPages = (int) Math.ceil((float) mApps.size() / (mCellCountX * mCellCountY));
+        if(SHOW_CTAPP_FEATRUE){
+            mNumAppsPages = mNumAppsPages + 2; //for ct
+        }
     }
 
     protected void onDataReady(int width, int height) {
@@ -455,6 +460,10 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         // Restore the page
         int page = getPageForComponent(mSaveInstanceStateItemIndex);
         invalidatePageData(Math.max(0, page), hostIsTransitioning);
+        // The function above will switch the page but not check the
+        // status of TabHost, so updateCurrentTab here to make sure
+        // the status of TabHost is correct.
+        updateCurrentTab(getCurrentPage());
 
         // Show All Apps cling if we are finished transitioning, otherwise, we will try again when
         // the transition completes in AppsCustomizeTabHost (otherwise the wrong offsets will be
@@ -974,9 +983,6 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                             !layout.findCellForSpan(null, itemInfo.spanX, itemInfo.spanY);
                 }
             }
-            if (showOutOfSpaceMessage) {
-                mLauncher.showOutOfSpaceMessage(false);
-            }
 
             d.deferDragViewCleanupPostAnimation = false;
         }
@@ -1107,13 +1113,15 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         // ensure that we have the right number of items on the pages
         final boolean isRtl = isLayoutRtl();
         int numCells = mCellCountX * mCellCountY;
-        boolean isflag = SHOW_CTAPP_FEATRUE && (page <= 1); //set page 1 & 2 to CT's app
-        int startIndex = isflag ? 0 : (SHOW_CTAPP_FEATRUE && page>1 ?
-            (page-2)* numCells : page * numCells);
-        int ctEndIndex = page==0 ? Math.min(startIndex + numCells, ctFirstPageApps.size())
-            : Math.min(startIndex + numCells, ctApps.size());
+        boolean isCTFlag = SHOW_CTAPP_FEATRUE && (page < CT_CUSTOMIZED_PAGE_COUNT);
+        int startIndex = isCTFlag ? 0
+                : ((SHOW_CTAPP_FEATRUE && page >= CT_CUSTOMIZED_PAGE_COUNT)
+                        ? (page - CT_CUSTOMIZED_PAGE_COUNT) * numCells
+                        : page * numCells);
+        int ctEndIndex = (page == 0) ? Math.min(startIndex + numCells, ctFirstPageApps.size())
+                : Math.min(startIndex + numCells, ctApps.size());
         int defEndIndex = Math.min(startIndex + numCells, mApps.size());
-        int endIndex = isflag ? ctEndIndex : defEndIndex ;
+        int endIndex = isCTFlag ? ctEndIndex : defEndIndex ;
 
         PagedViewCellLayout layout;
         try {
@@ -1127,8 +1135,9 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         ArrayList<Object> items = new ArrayList<Object>();
         ArrayList<Bitmap> images = new ArrayList<Bitmap>();
         for (int i = startIndex; i < endIndex; ++i) {
-            ApplicationInfo info = isflag ? (page==0 ? ctFirstPageApps.get(i) :
-                    ctApps.get(i)) : mApps.get(i);
+            ApplicationInfo info = isCTFlag
+                    ? ((page == 0) ? ctFirstPageApps.get(i) : ctApps.get(i))
+                    : mApps.get(i);
             PagedViewIcon icon = (PagedViewIcon) mLayoutInflater.inflate(
                     R.layout.apps_customize_application, layout, false);
             icon.applyFromApplicationInfo(info, true, this);
@@ -1651,9 +1660,9 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         }
 
         if (sortBy == Utilities.SORT_BY_ALPHABET) {
-            Collections.sort(mApps, LauncherModel.getAppNameComparator());
+            Collections.sort(mApps, LauncherModel.APP_NAME_COMPARATOR);
         } else {
-            Collections.sort(mApps, LauncherModel.getAppCountComparator());
+            Collections.sort(mApps, LauncherModel.APP_COUNT_COMPARATOR);
         }
 
         if (mPreInstallConfig) {
@@ -1686,7 +1695,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                     }
                 } else {
                     int index = Collections.binarySearch(mApps, info,
-                            LauncherModel.getAppNameComparator());
+                        LauncherModel.APP_NAME_COMPARATOR);
                     if (index < 0) {
                         mApps.add(-(index + 1), info);
                     }
@@ -1708,7 +1717,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
                     }
                 }else{
                     int index = Collections.binarySearch(mApps, item,
-                            LauncherModel.getAppCountComparator());
+                        LauncherModel.APP_COUNT_COMPARATOR);
                     if (index < 0) {
                         index = -(index+1);
                     }
@@ -1756,16 +1765,30 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     private void removeAppsWithoutInvalidate(ArrayList<ApplicationInfo> list) {
         // loop through all the apps and remove apps that have the same component
         int length = list.size();
+        final int INVALID_INDEX = -1;
         for (int i = 0; i < length; ++i) {
             ApplicationInfo info = list.get(i);
-            int removeIndex = findAppByComponent(mApps, info);
-            if (removeIndex > -1) {
-                mApps.remove(removeIndex);
+            if(ctFirstPageApps.contains(info)) { //for CT first page
+                int removeCTFirstPageIndex = findAppByComponent(ctFirstPageApps, info);
+                if (removeCTFirstPageIndex > INVALID_INDEX) {
+                    ctFirstPageApps.remove(removeCTFirstPageIndex);
+                }
+            } else if(ctApps.contains(info)){ //for CT
+                int removeCTIndex = findAppByComponent(ctApps, info);
+                if (removeCTIndex > INVALID_INDEX) {
+                    ctApps.remove(removeCTIndex);
+                }
+            } else {
+                int removeIndex = findAppByComponent(mApps, info);
+                if (removeIndex > INVALID_INDEX) {
+                    mApps.remove(removeIndex);
+                }
             }
         }
     }
 
     public void removeApps(ArrayList<ApplicationInfo> appInfos) {
+        mPreAppList.removeAll(appInfos);
         removeAppsWithoutInvalidate(appInfos);
         updatePageCountsAndInvalidateData();
 
@@ -1926,7 +1949,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         if (mPreInstallConfig) {
             mApps.removeAll(mPreAppList);
         }
-        Collections.sort(mApps, LauncherModel.getAppNameComparator());
+        Collections.sort(mApps, LauncherModel.APP_NAME_COMPARATOR);
         if (mPreInstallConfig) {
             mApps.addAll(0,mPreAppList);
         }
@@ -1938,7 +1961,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         if (mPreInstallConfig) {
             mApps.removeAll(mPreAppList);
         }
-        Collections.sort(mApps, LauncherModel.getAppCountComparator());
+        Collections.sort(mApps, LauncherModel.APP_COUNT_COMPARATOR);
         if (mPreInstallConfig) {
             mApps.addAll(0, mPreAppList);
         }
@@ -1961,7 +1984,7 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
         if (mPreInstallConfig) {
             removePreInstallApps();
         }
-        Collections.sort(mApps, LauncherModel.getAppCountComparator());
+        Collections.sort(mApps, LauncherModel.APP_COUNT_COMPARATOR);
         if (mPreInstallConfig) {
             addPreInstallApps();
         }
