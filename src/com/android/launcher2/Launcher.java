@@ -1,6 +1,10 @@
 
 /*
  * Copyright (C) 2008 The Android Open Source Project
+ * Copyright (c) 2013, The Linux Foundation. All rights reserved.
+ *
+ * Not a Contribution. Apache license notifications and license are retained
+ * for attribution purposes only.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -278,6 +282,8 @@ public final class Launcher extends Activity
 
     // Keep track of whether the user has left launcher
     private static boolean sPausedFromUserAction = false;
+
+    private static final boolean ENABLE_VOICE_SEARCH =  false;
 
     private Bundle mSavedInstanceState;
 
@@ -1954,6 +1960,11 @@ public final class Launcher extends Activity
         final Intent pickWallpaper = new Intent(Intent.ACTION_SET_WALLPAPER);
         Intent chooser = Intent.createChooser(pickWallpaper,
                 getText(R.string.chooser_wallpaper));
+        // Use the resource name instead of the title text for locale reason.
+        // Now the title of ChooseActivity can be translated when locale change.
+        String packageName = this.getComponentName().getPackageName();
+        String titleResoureName = packageName + ":string/chooser_wallpaper";
+        chooser.putExtra(Intent.EXTRA_TITLE, titleResoureName);
         // NOTE: Adds a configure option to the chooser if the wallpaper supports it
         //       Removed in Eclair MR1
 //        WallpaperManager wm = (WallpaperManager)
@@ -2056,6 +2067,21 @@ public final class Launcher extends Activity
 
             //If the clicked shortcut wasn't exist, show the toast of activity not found.
             final ComponentName componentName = intent.getComponent();
+            if(componentName != null){
+                String name = componentName.getPackageName();
+                PackageManager packageManager = getPackageManager();
+                try{
+                    String sourceDir = (packageManager.getApplicationInfo(name, 0)).sourceDir;
+                    if(!new File(sourceDir).exists()){
+                        Toast.makeText(this, R.string.activity_not_found,
+                            Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                } catch (NameNotFoundException e) {
+                    Toast.makeText(this, R.string.activity_not_found, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            }
             boolean success = startActivitySafely(v, intent, tag);
 
             if (success && v instanceof BubbleTextView) {
@@ -2229,7 +2255,17 @@ public final class Launcher extends Activity
     boolean startActivitySafely(View v, Intent intent, Object tag) {
         boolean success = false;
         try {
-            success = startActivity(v, intent, tag);
+            if(AllAppsList.mMail189Enabled && intent.getComponent() != null
+                && intent.getComponent().getPackageName().equals(AllAppsList.MAIL189_PACKAGE_NAME)){
+                Intent i = new Intent(Intent.ACTION_MAIN);
+                i.addCategory(Intent.CATEGORY_LAUNCHER);
+                ComponentName cn = new ComponentName(AllAppsList.QC_MAIL_PACKAGE_NAME,
+                    AllAppsList.QC_MAIL_CLASS_NAME);
+                i.setComponent(cn);
+                success = startActivity(v, i, tag);
+            } else {
+                success = startActivity(v, intent, tag);
+            }
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, R.string.activity_not_found, Toast.LENGTH_SHORT).show();
             Log.e(TAG, "Unable to launch. tag=" + tag + " intent=" + intent, e);
@@ -3248,7 +3284,7 @@ public final class Launcher extends Activity
         final SearchManager searchManager =
                 (SearchManager) getSystemService(Context.SEARCH_SERVICE);
         ComponentName activityName = searchManager.getGlobalSearchActivity();
-        if (activityName != null) {
+        if (ENABLE_VOICE_SEARCH && activityName != null) {
             int coi = getCurrentOrientationIndexForGlobalIcons();
             sGlobalSearchIcon[coi] = updateButtonWithIconFromExternalActivity(
                     R.id.search_button, activityName, R.drawable.ic_home_search_normal_holo,
