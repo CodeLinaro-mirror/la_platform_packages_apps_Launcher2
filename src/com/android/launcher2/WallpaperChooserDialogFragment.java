@@ -342,8 +342,13 @@ public class WallpaperChooserDialogFragment extends DialogFragment implements
             if (isCancelled()) return null;
             try {
                 if (null == resPackageCtx) {
-                    return BitmapFactory.decodeResource(getResources(),
-                            mImages.get(params[0]), mOptions);
+                    Activity activity = getActivity();
+                    if(activity != null) {
+                        return BitmapFactory.decodeResource(activity.getResources(),
+                                mImages.get(params[0]), mOptions);
+                    } else {
+                        return null;
+                    }
                 } else {
                     return BitmapFactory.decodeResource(resPackageCtx.getResources(),
                             mImages.get(params[0]), mOptions);
