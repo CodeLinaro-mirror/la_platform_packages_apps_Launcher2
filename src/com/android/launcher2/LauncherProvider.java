@@ -65,6 +65,7 @@ public class LauncherProvider extends ContentProvider {
     private static final String TAG = "Launcher.LauncherProvider";
     private static final boolean LOGD = false;
 
+    private static Context sResPackageLayout;
     private static final String DATABASE_NAME = "launcher.db";
 
     private static final int DATABASE_VERSION = 13;
@@ -214,6 +215,7 @@ public class LauncherProvider extends ContentProvider {
      * @param workspaceResId that can be 0 to use default or non-zero for specific resource
      */
     synchronized public void loadDefaultFavoritesIfNecessary(int origWorkspaceResId) {
+        sResPackageLayout = null;
         String spKey = LauncherApplication.getSharedPreferencesKey();
         SharedPreferences sp = getContext().getSharedPreferences(spKey, Context.MODE_PRIVATE);
         if (sp.getBoolean(DB_CREATED_BUT_DEFAULT_WORKSPACE_NOT_LOADED, false)) {
@@ -221,10 +223,26 @@ public class LauncherProvider extends ContentProvider {
 
             // Use default workspace resource if none provided
             if (workspaceResId == 0) {
-                if(!LAUNCHER_SHORTCUT_ENABLED)
-                    workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
-                        R.xml.default_workspace);
-                else
+                if (!LAUNCHER_SHORTCUT_ENABLED) {
+                    try {
+                        sResPackageLayout = getContext().createPackageContext(
+                                "com.android.Launcher2LayoutRes",
+                                Context.CONTEXT_IGNORE_SECURITY);
+                    } catch (Exception e) {
+                        Log.e("Res_Update", "Create Res Apk Failed");
+                    }
+                    if (sResPackageLayout != null) {
+                        workspaceResId = sp.getInt(
+                                DEFAULT_WORKSPACE_RESOURCE_ID,
+                                sResPackageLayout.getResources().getIdentifier(
+                                        "default_workspace", "xml",
+                                        "com.android.Launcher2LayoutRes"));
+                    } else {
+                        workspaceResId = sp.getInt(
+                                DEFAULT_WORKSPACE_RESOURCE_ID,
+                                R.xml.default_workspace);
+                    }
+                } else
                     workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
                         R.xml.ct_default_workspace);
             }
@@ -833,8 +851,15 @@ public class LauncherProvider extends ContentProvider {
             int allAppsButtonRank =
                     mContext.getResources().getInteger(R.integer.hotseat_all_apps_index);
             int i = 0;
+            XmlResourceParser parser;
             try {
-                XmlResourceParser parser = mContext.getResources().getXml(workspaceResourceId);
+                if (sResPackageLayout != null) {
+                    parser = sResPackageLayout.getResources().getXml(
+                            workspaceResourceId);
+                } else {
+                    parser = mContext.getResources()
+                            .getXml(workspaceResourceId);
+                }
                 AttributeSet attrs = Xml.asAttributeSet(parser);
                 beginDocument(parser, TAG_FAVORITES);
 
