@@ -2570,8 +2570,10 @@ public final class Launcher extends Activity
             public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
                 if (keyCode == KeyEvent.KEYCODE_BACK) {
                     removeDialog(DIALOG_SORT);
+                    return true;
+                } else {
+                    return false;
                 }
-                return true;
             }
         });
         return builder.create();
