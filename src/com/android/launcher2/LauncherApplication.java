@@ -67,6 +67,7 @@ public class LauncherApplication extends Application {
         registerReceiver(mModel, filter);
         filter = new IntentFilter();
         filter.addAction(SearchManager.INTENT_ACTION_SEARCHABLES_CHANGED);
+        filter.addAction("intent.action.PACKAGE_LATER_SCANNED");
         registerReceiver(mModel, filter);
 
         // Register for changes to the favorites
