@@ -62,6 +62,8 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 
+import android.os.SystemProperties;
+
 /**
  * The workspace is a wide area with a wallpaper and a finite number of pages.
  * Each page contains a number of icons, folders or widgets the user can
@@ -252,6 +254,10 @@ public class Workspace extends SmoothPagedView
     private float[] mNewAlphas;
     private float[] mNewRotationYs;
     private float mTransitionProgress;
+
+    private static final String LAUNCHER_WALLPAPER = "persist.env.launcher.wallpaper";
+    private boolean mDisplayWallPaperInAllApp  =
+        SystemProperties.getBoolean(LAUNCHER_WALLPAPER, false);
 
     private final Runnable mBindPages = new Runnable() {
         @Override
@@ -1610,6 +1616,17 @@ public class Workspace extends SmoothPagedView
         final int duration = zoomIn ?
                 getResources().getInteger(R.integer.config_workspaceUnshrinkTime) :
                 getResources().getInteger(R.integer.config_appsCustomizeWorkspaceShrinkTime);
+        if(mDisplayWallPaperInAllApp) {
+            final ViewGroup parent = (ViewGroup) getParent();
+            final ImageView dockDivider = (ImageView) (parent.findViewById(R.id.dock_divider));
+
+            if(stateIsSmall) {
+                if (dockDivider != null) dockDivider.animate().alpha(0f).setDuration(duration);
+            } else {
+                if (dockDivider != null) dockDivider.setAlpha(1f);
+            }
+        }
+
         for (int i = 0; i < getChildCount(); i++) {
             final CellLayout cl = (CellLayout) getChildAt(i);
             float finalAlpha = (!mWorkspaceFadeInAdjacentScreens || stateIsSpringLoaded ||
@@ -1629,6 +1646,10 @@ public class Workspace extends SmoothPagedView
                     initialAlpha = 0f;
                     finalAlpha = 0f;
                 }
+            }
+
+            if(mDisplayWallPaperInAllApp && stateIsSmall) {
+                finalAlpha = 0f;
             }
 
             mOldAlphas[i] = initialAlpha;
