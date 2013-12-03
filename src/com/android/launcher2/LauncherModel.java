@@ -2354,6 +2354,27 @@ public class LauncherModel extends BroadcastReceiver {
             String resourceName = c.getString(iconResourceIndex);
             PackageManager packageManager = context.getPackageManager();
             info.customIcon = false;
+
+            final int intentIndex = c.getColumnIndexOrThrow(LauncherSettings.Favorites.INTENT);
+            Intent intent = null;
+            try {
+                intent = Intent.parseUri(c.getString(intentIndex), 0);
+            } catch (URISyntaxException e) {
+                    Log.d(TAG, "get intent has exception");
+            }
+
+            if (intent != null) {
+                ComponentName componentName = intent.getComponent();
+                ActivityInfo activityInfo = null;
+                try {
+                    activityInfo = packageManager.getActivityInfo(componentName, 0);
+                } catch (PackageManager.NameNotFoundException ex) {
+                    Log.d(TAG, "activity not found: " + componentName);
+                }
+                String label = activityInfo.loadLabel(packageManager).toString();
+                info.title = label;
+            }
+
             // the resource
             try {
                 Resources resources = packageManager.getResourcesForApplication(packageName);
