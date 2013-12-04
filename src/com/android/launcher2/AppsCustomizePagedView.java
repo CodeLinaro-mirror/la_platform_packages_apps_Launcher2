@@ -2063,6 +2063,18 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     }
 
     private void addPreInstallApps() {
+        for(int j = 0;j<mPreAppList.size();++j) {
+            ApplicationInfo info = mPreAppList.get(j);
+            for(int i = 0;i<mApps.size();++i) {
+                ApplicationInfo item = mApps.get(i);
+                if(info.componentName.getClassName().compareTo(
+                    item.componentName.getClassName())==0) {
+                    mApps.remove(i);
+                    break;
+                }
+            }
+        }
+
         mApps.addAll(0,mPreAppList);
     }
 
