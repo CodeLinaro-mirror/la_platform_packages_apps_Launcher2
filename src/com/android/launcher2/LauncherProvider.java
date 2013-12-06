@@ -88,6 +88,11 @@ public class LauncherProvider extends ContentProvider {
     private static final boolean LAUNCHER_SHORTCUT_ENABLED =
         SystemProperties.getBoolean(LAUNCHER_SHORTCUT, false);
 
+    private static final String LAUNCHER_WORKSPACE = "persist.env.launcher.workspace";
+
+    private static final String mlauncherWorkspace =
+        SystemProperties.get(LAUNCHER_WORKSPACE);
+
     /**
      * {@link Uri} triggered at any registered {@link android.database.ContentObserver} when
      * {@link AppWidgetHost#deleteHost()} is called during database creation.
@@ -223,7 +228,10 @@ public class LauncherProvider extends ContentProvider {
 
             // Use default workspace resource if none provided
             if (workspaceResId == 0) {
-                if (!LAUNCHER_SHORTCUT_ENABLED) {
+                if(mlauncherWorkspace != null && "Micromax".equals(mlauncherWorkspace)) {
+                    workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
+                        R.xml.micromax_default_workspace);
+                } else if (!LAUNCHER_SHORTCUT_ENABLED) {
                     try {
                         sResPackageLayout = getContext().createPackageContext(
                                 "com.android.Launcher2LayoutRes",
