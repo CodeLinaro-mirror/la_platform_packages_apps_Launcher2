@@ -98,6 +98,18 @@
             <meta-data android:name="android.wallpaper.preview"
                 android:resource="@xml/wallpaper_picker_preview" />
         </activity>
+		<activity
+            android:name="com.android.launcher2.ReverseActivity"
+            android:screenOrientation="landscape"
+            android:launchMode="singleTask"
+            android:clearTaskOnLaunch="true"
+            android:taskAffinity="com.qcom.autoplat_001.reverse"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <!-- Intent received used to prepopulate the default workspace. -->
         <receiver
@@ -114,6 +126,11 @@
             android:permission="com.android.launcher.permission.INSTALL_SHORTCUT">
             <intent-filter>
                 <action android:name="com.android.launcher.action.INSTALL_SHORTCUT" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name="com.android.launcher2.ReverseReceiver">
+            <intent-filter>
+                <action android:name="action.rearmode.enter" />
             </intent-filter>
         </receiver>
 
