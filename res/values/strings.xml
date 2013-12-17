@@ -273,5 +273,6 @@ s -->
     <string name="custom_workspace_cling_title_2"></string>
     <!-- Dummy string [CHAR_LIMIT=60] -->
     <string name="custom_workspace_cling_description_2"></string>
+    <string name="car_reverse_status">Car Reverse Status</string>
 
 </resources>
