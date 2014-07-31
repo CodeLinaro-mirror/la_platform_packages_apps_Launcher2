@@ -63,6 +63,7 @@ public class LauncherApplication extends Application {
         launcherApps.registerCallback(mModel.getLauncherAppsCallback());
 
         LUNCHER_SORT_ENABLED = getResources().getBoolean(R.bool.config_launcher_sort);
+        SHOW_CTAPP_FEATRUE = getResources().getBoolean(R.bool.config_launcher_page);
 
         // Register intent receivers
         IntentFilter filter = new IntentFilter();
