@@ -43,6 +43,10 @@ public class LauncherApplication extends Application {
     private static final String sSharedPreferencesKey = "com.android.launcher2.prefs";
     WeakReference<LauncherProvider> mLauncherProvider;
 
+    public static boolean LUNCHER_SORT_ENABLED = false;
+    public static boolean SHOW_CTAPP_FEATRUE = false;
+
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -57,6 +61,8 @@ public class LauncherApplication extends Application {
         LauncherApps launcherApps = (LauncherApps)
                 getSystemService(Context.LAUNCHER_APPS_SERVICE);
         launcherApps.registerCallback(mModel.getLauncherAppsCallback());
+
+        LUNCHER_SORT_ENABLED = getResources().getBoolean(R.bool.config_launcher_sort);
 
         // Register intent receivers
         IntentFilter filter = new IntentFilter();

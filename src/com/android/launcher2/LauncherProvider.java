@@ -81,6 +81,7 @@ public class LauncherProvider extends ContentProvider {
 
     private static final String ACTION_APPWIDGET_DEFAULT_WORKSPACE_CONFIGURE =
             "com.android.launcher.action.APPWIDGET_DEFAULT_WORKSPACE_CONFIGURE";
+    static final String LAUNCHERINFO = "launcher_info";
 
     /**
      * {@link Uri} triggered at any registered {@link android.database.ContentObserver} when
@@ -126,7 +127,7 @@ public class LauncherProvider extends ContentProvider {
 
     private static long dbInsertAndCheck(DatabaseHelper helper,
             SQLiteDatabase db, String table, String nullColumnHack, ContentValues values) {
-        if (!values.containsKey(LauncherSettings.Favorites._ID)) {
+        if (TABLE_FAVORITES.equals(table) && !values.containsKey(LauncherSettings.Favorites._ID)) {
             throw new RuntimeException("Error: attempting to add item without specifying an id");
         }
         return db.insert(table, nullColumnHack, values);
@@ -187,13 +188,12 @@ public class LauncherProvider extends ContentProvider {
 
     @Override
     public int update(Uri uri, ContentValues values, String selection, String[] selectionArgs) {
-        SqlArguments args = new SqlArguments(uri, selection, selectionArgs);
+       SqlArguments args = new SqlArguments(uri, selection, selectionArgs);
+       SQLiteDatabase db = mOpenHelper.getWritableDatabase();
+       int count = db.update(args.table, values, args.where, args.args);
+       if (count > 0) sendNotify(uri);
 
-        SQLiteDatabase db = mOpenHelper.getWritableDatabase();
-        int count = db.update(args.table, values, args.where, args.args);
-        if (count > 0) sendNotify(uri);
-
-        return count;
+       return count;
     }
 
     private void sendNotify(Uri uri) {
@@ -319,6 +319,14 @@ public class LauncherProvider extends ContentProvider {
                     "uri TEXT," +
                     "displayMode INTEGER," +
                     "profileId INTEGER DEFAULT " + userSerialNumber +
+                    ");");
+
+            db.execSQL("CREATE TABLE launcher_info (" +
+                    "_id INTEGER PRIMARY KEY," +
+                    "package_name TEXT," +
+                    "class_name TEXT," +
+                    "title TEXT," +
+                    "launch_count INTEGER DEFAULT 0" +
                     ");");
 
             // Database was just created, so wipe any previous widgets
@@ -529,6 +537,16 @@ public class LauncherProvider extends ContentProvider {
                 updateContactsShortcuts(db);
                 version = 12;
             }
+            if(version < 13){
+                db.execSQL("CREATE TABLE launcher_info (" +
+                        "_id INTEGER PRIMARY KEY," +
+                        "package_name TEXT," +
+                        "class_name TEXT," +
+                        "title TEXT," +
+                        "launch_count INTEGER DEFAULT 0" +
+                        ");");
+                version = 13;
+            }
 
             if (version < 13) {
                 // Add userId column
@@ -540,6 +558,7 @@ public class LauncherProvider extends ContentProvider {
             if (version != DATABASE_VERSION) {
                 Log.w(TAG, "Destroying all old data.");
                 db.execSQL("DROP TABLE IF EXISTS " + TABLE_FAVORITES);
+                db.execSQL("DROP TABLE IF EXISTS " + LAUNCHERINFO);
                 onCreate(db);
             }
         }
@@ -565,6 +584,14 @@ public class LauncherProvider extends ContentProvider {
                 return false;
             } finally {
                 db.endTransaction();
+            }
+        }
+
+        @Override
+        public void onDowngrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+            Log.i(TAG,"Down grade version from " + oldVersion+" to " + newVersion);
+            if (oldVersion > 12 && newVersion <= 12) {
+                db.execSQL("DROP TABLE IF EXISTS " + LAUNCHERINFO);
             }
         }
 
