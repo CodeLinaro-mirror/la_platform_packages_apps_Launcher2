@@ -45,7 +45,7 @@ public class LauncherApplication extends Application {
 
     public static boolean LUNCHER_SORT_ENABLED = false;
     public static boolean SHOW_CTAPP_FEATRUE = false;
-
+    public static boolean LAUNCHER_SHORTCUT_ENABLED = false;
 
     @Override
     public void onCreate() {
@@ -64,6 +64,7 @@ public class LauncherApplication extends Application {
 
         LUNCHER_SORT_ENABLED = getResources().getBoolean(R.bool.config_launcher_sort);
         SHOW_CTAPP_FEATRUE = getResources().getBoolean(R.bool.config_launcher_page);
+        LAUNCHER_SHORTCUT_ENABLED = getResources().getBoolean(R.bool.config_launcher_shortcut);
 
         // Register intent receivers
         IntentFilter filter = new IntentFilter();

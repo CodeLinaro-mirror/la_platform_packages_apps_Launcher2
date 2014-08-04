@@ -90,4 +90,5 @@
 
     <bool name="config_launcher_sort">false</bool>
     <bool name="config_launcher_page">false</bool>
+    <bool name="config_launcher_shortcut">false</bool>
 </resources>
