@@ -215,4 +215,37 @@ class AllAppsList {
         }
         return null;
     }
+
+    public ApplicationInfo unreadNumbersChanged(Context context, ComponentName component,
+            int unreadNum) {
+
+        if (component == null) { return null; }
+
+        LauncherApps launcherApps = (LauncherApps)
+                context.getSystemService(Context.LAUNCHER_APPS_SERVICE);
+        final List<LauncherActivityInfo> matches = launcherApps.getActivityList(
+                component.getPackageName(), android.os.Process.myUserHandle());
+
+        for (LauncherActivityInfo launcherActivityInfo : matches) {
+            if (component.getPackageName().equals(
+                    launcherActivityInfo.getComponentName().getPackageName())) {
+
+                ApplicationInfo applicationInfo = findApplicationInfoLocked(
+                        component.getPackageName(), component.getClassName(),
+                        android.os.Process.myUserHandle());
+
+                if (applicationInfo == null) {
+                    return null;
+                } else {
+
+                    applicationInfo.unreadNum = unreadNum;
+                    mIconCache.remove(applicationInfo.componentName);
+                    mIconCache.getTitleAndIcon(applicationInfo, launcherActivityInfo, null);
+                    return applicationInfo;
+                }
+            }
+        }
+
+        return null;
+    }
 }
