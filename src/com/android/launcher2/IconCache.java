@@ -202,7 +202,7 @@ public class IconCache {
                 return mDefaultIcon;
             }
 
-            CacheEntry entry = cacheLocked(component, launcherActInfo, null, user, 0);
+            CacheEntry entry = cacheLocked(component, launcherActInfo, null, user, -1);
             return entry.icon;
         }
     }
@@ -214,7 +214,7 @@ public class IconCache {
                 return null;
             }
 
-            CacheEntry entry = cacheLocked(component, info, labelCache, info.getUser(), 0);
+            CacheEntry entry = cacheLocked(component, info, labelCache, info.getUser(), -1);
             return entry.icon;
         }
     }
@@ -227,7 +227,8 @@ public class IconCache {
             HashMap<Object, CharSequence> labelCache, UserHandle user, int unreadNum) {
         CacheKey cacheKey = new CacheKey(componentName, user);
         CacheEntry entry = mCache.get(cacheKey);
-        if (entry == null || unreadNum != 0) {
+
+        if (entry == null || unreadNum >= 0) {
             entry = new CacheEntry();
 
             mCache.put(cacheKey, entry);
