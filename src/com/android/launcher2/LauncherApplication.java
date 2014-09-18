@@ -1,4 +1,7 @@
 /*
+ * Copyright (c) 2014, The Linux Foundation. All rights reserved.
+ * Not a Contribution.
+ *
  * Copyright (C) 2008 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -47,6 +50,8 @@ public class LauncherApplication extends Application {
     public static boolean LUNCHER_SORT_ENABLED = false;
     public static boolean SHOW_CTAPP_FEATRUE = false;
     public static boolean LAUNCHER_SHORTCUT_ENABLED = false;
+    public static boolean DISPLAY_WALLPAPER_IN_ALLAPP;
+    public static float WALLPAPER_DIM_IN_ALLAPP;
 
     @Override
     public void onCreate() {
@@ -68,6 +73,10 @@ public class LauncherApplication extends Application {
         LAUNCHER_SHORTCUT_ENABLED = getResources().getBoolean(R.bool.config_launcher_shortcut);
         LAUNCHER_SHOW_UNREAD_NUMBER = getResources().getBoolean(
                 R.bool.config_launcher_show_unread_number);
+        DISPLAY_WALLPAPER_IN_ALLAPP = getResources()
+                .getBoolean(R.bool.config_launcher_wallpaper_enabled);
+        WALLPAPER_DIM_IN_ALLAPP = getResources()
+                .getInteger(R.integer.def_launcher_wallpaper_dim) / 10f;
 
         // Register intent receivers
         IntentFilter filter = new IntentFilter();

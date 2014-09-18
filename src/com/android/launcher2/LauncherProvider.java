@@ -1,4 +1,7 @@
 /*
+ * Copyright (c) 2014, The Linux Foundation. All rights reserved.
+ * Not a Contribution.
+ *
  * Copyright (C) 2008 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -223,12 +226,19 @@ public class LauncherProvider extends ContentProvider {
 
             // Use default workspace resource if none provided
             if (workspaceResId == 0) {
-                if(LauncherApplication.LAUNCHER_SHORTCUT_ENABLED) {
+                if (getContext().getResources().getBoolean(R.bool.config_micromax_enabled)) {
+                    workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
+                            R.xml.micromax_default_workspace);
+                } else if (getContext().getResources().getBoolean(
+                            R.bool.config_smartfren_enabled)) {
+                    workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
+                            R.xml.smartfren_default_workspace);
+                } else if (LAUNCHER_SHORTCUT_ENABLED) {
                     workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
                             R.xml.ct_default_workspace);
                 } else {
                     workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
-                        R.xml.default_workspace);
+                            R.xml.default_workspace);
                 }
             }
 

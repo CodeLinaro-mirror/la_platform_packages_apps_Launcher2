@@ -1,7 +1,8 @@
 
-/*
+/* Copyright (c) 2013-2014, The Linux Foundation. All rights reserved.
+ * Not a Contribution.
+ *
  * Copyright (C) 2008 The Android Open Source Project
- * Copyright (c) 2013, The Linux Foundation. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -786,10 +787,10 @@ public final class Launcher extends Activity
             showAllApps(false);
         }
         mOnResumeState = State.NONE;
-
-        // Background was set to gradient in onPause(), restore to black if in all apps.
-        setWorkspaceBackground(mState == State.WORKSPACE);
-
+        if (!LauncherApplication.DISPLAY_WALLPAPER_IN_ALLAPP) {
+            // Background was set to gradient in onPause(), restore to black if in all apps.
+            setWorkspaceBackground(mState == State.WORKSPACE);
+        }
         // Process any items that were added while Launcher was away
         InstallShortcutReceiver.flushInstallQueue(this);
 
@@ -1054,6 +1055,9 @@ public final class Launcher extends Activity
 
         // Setup AppsCustomize
         mAppsCustomizeTabHost = (AppsCustomizeTabHost) findViewById(R.id.apps_customize_pane);
+        if (LauncherApplication.DISPLAY_WALLPAPER_IN_ALLAPP) {
+            mAppsCustomizeTabHost.getBackground().setAlpha(0);
+        }
         mAppsCustomizeContent = (AppsCustomizePagedView)
                 mAppsCustomizeTabHost.findViewById(R.id.apps_customize_pane_content);
         mAppsCustomizeContent.setup(this, dragController);
@@ -2648,7 +2652,19 @@ public final class Launcher extends Activity
         if (wpflags != curflags) {
             getWindow().setFlags(wpflags, WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
         }
-        setWorkspaceBackground(visible);
+        if (!LauncherApplication.DISPLAY_WALLPAPER_IN_ALLAPP) {
+            setWorkspaceBackground(visible);
+        }
+    }
+
+    void setBehindWindowDim(boolean dimon) {
+        if (dimon) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            getWindow().setDimAmount(LauncherApplication.WALLPAPER_DIM_IN_ALLAPP); // ref: 0.2f
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            getWindow().setDimAmount(0f);
+        }
     }
 
     private void dispatchOnLauncherTransitionPrepare(View v, boolean animated, boolean toWorkspace) {
@@ -2803,7 +2819,7 @@ public final class Launcher extends Activity
                         mWorkspace.hideScrollingIndicator(true);
                         hideDockDivider();
                     }
-                    if (!animationCancelled) {
+                    if (!LauncherApplication.DISPLAY_WALLPAPER_IN_ALLAPP && !animationCancelled) {
                         updateWallpaperVisibility(false);
                     }
 
@@ -2818,6 +2834,10 @@ public final class Launcher extends Activity
                     animationCancelled = true;
                 }
             });
+
+            if (LauncherApplication.DISPLAY_WALLPAPER_IN_ALLAPP) {
+                hideHotseat(true);
+            }
 
             if (workspaceAnim != null) {
                 mStateAnimation.play(workspaceAnim);
@@ -3004,12 +3024,14 @@ public final class Launcher extends Activity
             updateWallpaperVisibility(true);
         } else {
             // When launcher has focus again, disable the wallpaper if we are in AllApps
-            mWorkspace.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    disableWallpaperIfInAllApps();
-                }
-            }, 500);
+            if (!LauncherApplication.DISPLAY_WALLPAPER_IN_ALLAPP) {
+                mWorkspace.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        disableWallpaperIfInAllApps();
+                    }
+                }, 500);
+            }
         }
     }
 
@@ -3020,6 +3042,9 @@ public final class Launcher extends Activity
     void showWorkspace(boolean animated, Runnable onCompleteRunnable) {
         if (mState != State.WORKSPACE) {
             boolean wasInSpringLoadedMode = (mState == State.APPS_CUSTOMIZE_SPRING_LOADED);
+            if (LauncherApplication.DISPLAY_WALLPAPER_IN_ALLAPP) {
+                setBehindWindowDim(false);
+            }
             mWorkspace.setVisibility(View.VISIBLE);
             hideAppsCustomizeHelper(State.WORKSPACE, animated, false, onCompleteRunnable);
 
@@ -3055,6 +3080,10 @@ public final class Launcher extends Activity
     void showAllApps(boolean animated) {
         if (mState != State.WORKSPACE) return;
 
+        if (LauncherApplication.DISPLAY_WALLPAPER_IN_ALLAPP) {
+            setBehindWindowDim(true);
+            mWorkspace.hideScrollingIndicator(true);
+        }
         showAppsCustomizeHelper(animated, false);
         mAppsCustomizeTabHost.requestFocus();
 
