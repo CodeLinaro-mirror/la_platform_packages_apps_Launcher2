@@ -567,10 +567,7 @@ public class LauncherProvider extends ContentProvider {
                         "title TEXT," +
                         "launch_count INTEGER DEFAULT 0" +
                         ");");
-                version = 13;
-            }
 
-            if (version < 13) {
                 // Add userId column
                 if (addProfileColumn(db)) {
                     version = 13;
