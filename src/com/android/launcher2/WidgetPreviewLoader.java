@@ -27,6 +27,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 
 import android.os.AsyncTask;
+import android.util.Log;
 import android.view.View;
 import com.android.launcher.R;
 
@@ -479,7 +480,13 @@ public class WidgetPreviewLoader {
         if (maxPreviewWidth < 0) maxPreviewWidth = Integer.MAX_VALUE;
         if (maxPreviewHeight < 0) maxPreviewHeight = Integer.MAX_VALUE;
 
-        Drawable drawable = info.loadPreviewImage(mContext, 0);
+        Drawable drawable = null;
+        try {
+            drawable = info.loadPreviewImage(mContext, 0);
+        } catch (OutOfMemoryError e) {
+            Log.e(TAG, "OutOfMemeoryError : " + e);
+            // will generate a low resolution preview image if we couldn't load one later
+        }
 
         int previewWidth;
         int previewHeight;
@@ -493,8 +500,35 @@ public class WidgetPreviewLoader {
             if (cellHSpan < 1) cellHSpan = 1;
             if (cellVSpan < 1) cellVSpan = 1;
 
-            BitmapDrawable previewDrawable = (BitmapDrawable) mContext.getResources()
-                    .getDrawable(R.drawable.widget_preview_tile);
+            BitmapDrawable previewDrawable;
+
+            try {
+                previewDrawable = (BitmapDrawable) mContext.getResources()
+                        .getDrawable(R.drawable.widget_preview_tile);
+            } catch (OutOfMemoryError e) {
+                // generate a low resolution image
+                BitmapFactory.Options options = new BitmapFactory.Options();
+                options.inJustDecodeBounds = true;
+
+                Bitmap tmp = BitmapFactory.decodeResource(mContext.getResources(),
+                        R.drawable.widget_preview_tile, options);
+
+                if (tmp != null) {
+                    tmp.recycle();
+                    tmp = null;
+                }
+
+                options.inJustDecodeBounds = false;
+                options.inSampleSize = 2; // 1/4 of original size
+
+                try {
+                    previewDrawable = new BitmapDrawable(BitmapFactory.decodeResource(
+                            mContext.getResources(), R.drawable.widget_preview_tile, options));
+                } catch (OutOfMemoryError ee) {
+                    return null;
+                }
+            }
+
             final int previewDrawableWidth = previewDrawable
                     .getIntrinsicWidth();
             final int previewDrawableHeight = previewDrawable
