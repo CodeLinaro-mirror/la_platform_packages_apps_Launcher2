@@ -81,9 +81,6 @@ class ApplicationInfo extends ItemInfo {
         }
         firstInstallTime = info.getFirstInstallTime();
         iconCache.getTitleAndIcon(this, info, labelCache);
-        intent = new Intent(Intent.ACTION_MAIN);
-        intent.addCategory(Intent.CATEGORY_LAUNCHER);
-        intent.setComponent(info.getComponentName());
         intent.putExtra(EXTRA_PROFILE, user);
         updateUser(intent);
     }
