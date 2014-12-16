@@ -275,6 +275,9 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     private ArrayList<ApplicationInfo> ctApps = new ArrayList<ApplicationInfo>();
     private ArrayList<ApplicationInfo> ctFirstPageApps = new ArrayList<ApplicationInfo>();
 
+    private int mWidth = 0;
+    private int mHeight = 0;
+
     private final Comparator<ApplicationInfo> PREAPP_CT_COMPARATOR
             = new Comparator<ApplicationInfo>() {
 
@@ -504,7 +507,10 @@ public class AppsCustomizePagedView extends PagedViewWithDraggableItems implemen
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int height = MeasureSpec.getSize(heightMeasureSpec);
-        if (!isDataReady()) {
+        boolean measure = mWidth != width || mHeight != height;
+        mWidth = width;
+        mHeight = height;
+        if (!isDataReady() || measure) {
             if (mApps.size() > 0 && !mWidgets.isEmpty()) {
                 setDataIsReady();
                 setMeasuredDimension(width, height);
