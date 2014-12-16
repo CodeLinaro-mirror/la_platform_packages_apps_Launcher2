@@ -71,7 +71,7 @@ public class LauncherProvider extends ContentProvider {
 
     private static final String DATABASE_NAME = "launcher.db";
 
-    private static final int DATABASE_VERSION = 13;
+    private static final int DATABASE_VERSION = 14;
 
     static final String AUTHORITY = "com.android.launcher2.settings";
 
@@ -568,9 +568,13 @@ public class LauncherProvider extends ContentProvider {
                         "launch_count INTEGER DEFAULT 0" +
                         ");");
 
+                version = 13;
+            }
+
+            if (version < 14) {
                 // Add userId column
                 if (addProfileColumn(db)) {
-                    version = 13;
+                    version = 14;
                 }
             }
 
