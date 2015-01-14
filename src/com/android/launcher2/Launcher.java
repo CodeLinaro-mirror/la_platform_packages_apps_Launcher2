@@ -1,4 +1,3 @@
-
 /* Copyright (c) 2013-2014, The Linux Foundation. All rights reserved.
  * Not a Contribution.
  *
@@ -409,7 +408,11 @@ public final class Launcher extends Activity
         }
 
         checkForLocaleChange();
-        setContentView(R.layout.launcher);
+        if(getResources().getBoolean(R.bool.config_telcel_homescreen_enabled)) {
+            setContentView(R.layout.latam_op_one_launcher);
+        } else {
+            setContentView(R.layout.launcher);
+        }
         setupViews();
         showFirstRunWorkspaceCling();
 
