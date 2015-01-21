@@ -410,6 +410,8 @@ public final class Launcher extends Activity
         checkForLocaleChange();
         if(getResources().getBoolean(R.bool.config_telcel_homescreen_enabled)) {
             setContentView(R.layout.latam_op_one_launcher);
+        } else if(getResources().getBoolean(R.bool.config_claro_homescreen_enabled)) {
+            setContentView(R.layout.latam_op_two_launcher);
         } else {
             setContentView(R.layout.launcher);
         }

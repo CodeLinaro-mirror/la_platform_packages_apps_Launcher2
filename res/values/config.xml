@@ -97,4 +97,5 @@
     <bool name="config_launcher_wallpaper_enabled">false</bool>
     <bool name="config_launcher_show_backup_shortcut">false</bool>
     <bool name="config_telcel_homescreen_enabled">false</bool>
+    <bool name="config_claro_homescreen_enabled">false</bool>
 </resources>
