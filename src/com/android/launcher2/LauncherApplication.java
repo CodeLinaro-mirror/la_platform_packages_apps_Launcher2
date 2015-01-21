@@ -21,6 +21,7 @@ package com.android.launcher2;
 
 import android.app.Application;
 import android.app.SearchManager;
+import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
@@ -52,6 +53,10 @@ public class LauncherApplication extends Application {
     public static boolean LAUNCHER_SHORTCUT_ENABLED = false;
     public static boolean DISPLAY_WALLPAPER_IN_ALLAPP;
     public static float WALLPAPER_DIM_IN_ALLAPP;
+    private String mStkAppName = new String();
+    private final String STK_PACKAGE_INTENT_ACTION_NAME =
+            "org.codeaurora.carrier.ACTION_TELEPHONY_SEND_STK_TITLE";
+    private final String STK_APP_NAME = "StkTitle";
 
     @Override
     public void onCreate() {
@@ -98,6 +103,29 @@ public class LauncherApplication extends Application {
         ContentResolver resolver = getContentResolver();
         resolver.registerContentObserver(LauncherSettings.Favorites.CONTENT_URI, true,
                 mFavoritesObserver);
+        if (getResources().getBoolean(R.bool.config_telcel_homescreen_enabled)
+                || getResources().getBoolean(R.bool.config_claro_homescreen_enabled)) {
+            registerAppNameChangeReceiver();
+        }
+    }
+
+    private void registerAppNameChangeReceiver() {
+        IntentFilter intentFilter = new IntentFilter(STK_PACKAGE_INTENT_ACTION_NAME);
+        registerReceiver(appNameChangeReceiver, intentFilter);
+    }
+
+    /**
+     * Receiver for STK Name change broadcast
+     */
+    private BroadcastReceiver appNameChangeReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            mStkAppName = intent.getStringExtra(STK_APP_NAME);
+        }
+    };
+
+    public String getStkAppName(){
+        return mStkAppName;
     }
 
     public void recreateWidgetPreviewDb() {
