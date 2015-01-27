@@ -30,6 +30,10 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.os.UserHandle;
+import android.text.TextUtils;
+
+
+import com.android.launcher.R;
 
 import java.util.HashMap;
 
@@ -41,6 +45,7 @@ public class IconCache {
     private static final String TAG = "Launcher.IconCache";
 
     private static final int INITIAL_ICON_CACHE_CAPACITY = 50;
+    private final String STK_PACKAGE_NAME = "com.android.stk";
 
     private static class CacheEntry {
         public Bitmap icon;
@@ -227,6 +232,15 @@ public class IconCache {
             HashMap<Object, CharSequence> labelCache, UserHandle user, int unreadNum) {
         CacheKey cacheKey = new CacheKey(componentName, user);
         CacheEntry entry = mCache.get(cacheKey);
+        boolean condition = (mContext.getResources().getBoolean(
+                R.bool.config_telcel_homescreen_enabled) || mContext
+                .getResources().getBoolean(R.bool.config_claro_homescreen_enabled))
+                && info.getComponentName().getPackageName().toString().equalsIgnoreCase(
+                STK_PACKAGE_NAME);
+        boolean isCustomTitle = false;
+        if (condition && !TextUtils.isEmpty(((LauncherApplication) mContext).getStkAppName())) {
+            isCustomTitle = true;
+        }
 
         if (entry == null || unreadNum >= 0) {
             entry = new CacheEntry();
@@ -235,9 +249,17 @@ public class IconCache {
 
             ComponentName key = info.getComponentName();
             if (labelCache != null && labelCache.containsKey(key)) {
-                entry.title = labelCache.get(key).toString();
+                 if (isCustomTitle) {
+                     entry.title = ((LauncherApplication) mContext).getStkAppName();
+                 } else {
+                     entry.title = labelCache.get(key).toString();
+                 }
             } else {
-                entry.title = info.getLabel().toString();
+                if (isCustomTitle) {
+                    entry.title = ((LauncherApplication) mContext).getStkAppName();
+                } else {
+                    entry.title = info.getLabel().toString();
+                }
                 if (labelCache != null) {
                     labelCache.put(key, entry.title);
                 }
