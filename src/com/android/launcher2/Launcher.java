@@ -116,6 +116,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.codeaurora.Performance;
+
 /**
  * Default launcher application.
  */
@@ -303,6 +305,15 @@ public final class Launcher extends Activity
     // it from the context.
     private SharedPreferences mSharedPrefs;
 
+    /**
+     * folder open perf
+     */
+    public Performance mPerf = null;
+    public boolean mIsAnimationBoostEnabled = false;
+    public int aBoostTimeOut = 0;
+    public int aBoostCpuBoost = 0;
+    public int aBoostSchedBoost = 0;
+
     // Holds the page that we need to animate to, and the icon views that we need to animate up
     // when we scroll to that page on resume.
     private int mNewShortcutAnimatePage = -1;
@@ -430,6 +441,17 @@ public final class Launcher extends Activity
         registerReceiver(mCloseSystemDialogsReceiver, filter);
 
         updateGlobalIcons();
+
+        mIsAnimationBoostEnabled = getResources().getBoolean(
+                   R.bool.config_enablePerfBoostForFolderAnimation);
+        if(mIsAnimationBoostEnabled) {
+           aBoostSchedBoost = getResources().getInteger(
+                                  R.integer.folderanimationboost_schedboost_param);
+           aBoostTimeOut = getResources().getInteger(
+                                  R.integer.folderanimationboost_timeout_param);
+           aBoostCpuBoost = getResources().getInteger(
+                                  R.integer.folderanimationboost_cpuboost_param);
+       }
 
         // On large interfaces, we want the screen to auto-rotate based on the current orientation
         unlockScreenOrientation(true);
@@ -2376,6 +2398,13 @@ public final class Launcher extends Activity
         FolderInfo info = folder.mInfo;
 
         info.opened = true;
+
+        if (mIsAnimationBoostEnabled == true && mPerf == null) {
+            mPerf = new Performance();
+        }
+        if(mPerf != null) {
+            mPerf.perfLockAcquire(aBoostTimeOut, aBoostSchedBoost, aBoostCpuBoost);
+        }
 
         // Just verify that the folder hasn't already been added to the DragLayer.
         // There was a one-off crash where the folder had a parent already.
