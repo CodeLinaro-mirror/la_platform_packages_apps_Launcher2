@@ -408,9 +408,9 @@ public final class Launcher extends Activity
         }
 
         checkForLocaleChange();
-        if (getResources().getBoolean(R.bool.config_telcel_homescreen_enabled)) {
+        if(getResources().getBoolean(R.bool.config_telcel_homescreen_enabled)) {
             setContentView(R.layout.latam_op_one_launcher);
-        } else if (getResources().getBoolean(R.bool.config_claro_homescreen_enabled)) {
+        } else if(getResources().getBoolean(R.bool.config_claro_homescreen_enabled)) {
             setContentView(R.layout.latam_op_two_launcher);
         } else {
             setContentView(R.layout.launcher);
@@ -693,7 +693,18 @@ public final class Launcher extends Activity
                         "widget configuration activity.");
                 completeTwoStageWidgetDrop(RESULT_CANCELED, appWidgetId);
             } else {
-                completeTwoStageWidgetDrop(resultCode, appWidgetId);
+                if (isWorkspaceLocked()) {
+                    final PendingAddArguments args = new PendingAddArguments();
+                    args.requestCode = requestCode;
+                    args.intent = data;
+                    args.container = mPendingAddInfo.container;
+                    args.screen = mPendingAddInfo.screen;
+                    args.cellX = mPendingAddInfo.cellX;
+                    args.cellY = mPendingAddInfo.cellY;
+                    sPendingAddList.add(args);
+                } else {
+                    completeTwoStageWidgetDrop(resultCode, appWidgetId);
+                }
             }
             return;
         }

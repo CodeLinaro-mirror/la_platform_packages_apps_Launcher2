@@ -229,15 +229,7 @@ public class LauncherProvider extends ContentProvider {
 
             // Use default workspace resource if none provided
             if (workspaceResId == 0) {
-                 if (getContext().getResources().getBoolean(
-                            R.bool.config_telcel_homescreen_enabled)) {
-                    workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
-                            R.xml.latam_op_one_default_workspace);
-                } else if (getContext().getResources().getBoolean(
-                            R.bool.config_claro_homescreen_enabled)) {
-                    workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
-                            R.xml.latam_op_two_default_workspace);
-                } else if (LAUNCHER_MMX_SHORTCUT_ENABLED) {
+                if (LAUNCHER_MMX_SHORTCUT_ENABLED) {
                     workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
                             R.xml.mmx_default_workspace);
                 } else if (LAUNCHER_SFR_SHORTCUT_ENABLED) {
@@ -246,6 +238,14 @@ public class LauncherProvider extends ContentProvider {
                 } else if (LAUNCHER_BACKUP_SHORTCUT_ENABLED) {
                     workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
                             R.xml.cm_with_backup_default_workspace);
+                } else if (getContext().getResources().getBoolean(
+                            R.bool.config_telcel_homescreen_enabled)) {
+                    workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
+                            R.xml.latam_op_one_default_workspace);
+                } else if (getContext().getResources().getBoolean(
+                            R.bool.config_claro_homescreen_enabled)) {
+                    workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
+                            R.xml.latam_op_two_default_workspace);
                 } else if (LAUNCHER_SHORTCUT_ENABLED) {
                     workspaceResId = sp.getInt(DEFAULT_WORKSPACE_RESOURCE_ID,
                             R.xml.ct_default_workspace);
