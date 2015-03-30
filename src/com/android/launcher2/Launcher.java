@@ -2313,6 +2313,7 @@ public final class Launcher extends Activity
         try {
             mAppWidgetHost.startAppWidgetConfigureActivityForResult(this, appWidgetId, 0,
                     REQUEST_CREATE_APPWIDGET, null);
+            mWaitingForResult = true;
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, R.string.activity_not_found, Toast.LENGTH_SHORT).show();
         }
