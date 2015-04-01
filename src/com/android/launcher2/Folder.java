@@ -20,7 +20,9 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Resources;
 import android.graphics.PointF;
 import android.graphics.Rect;
@@ -1109,6 +1111,32 @@ public class Folder extends LinearLayout implements DragSource, View.OnClickList
     public void onFocusChange(View v, boolean hasFocus) {
         if (v == mFolderName && hasFocus) {
             startEditingFolderName();
+        }
+    }
+
+    public void updateShortcuts(ArrayList<ApplicationInfo> apps) {
+        ArrayList<View> list = getItemsInReadingOrder();
+        for (View v : list) {
+            Object tag = v.getTag();
+            if (tag instanceof ShortcutInfo) {
+                ShortcutInfo info = (ShortcutInfo) tag;
+                final Intent intent = info.intent;
+                final ComponentName name = intent.getComponent();
+                if (info.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPLICATION &&
+                        Intent.ACTION_MAIN.equals(intent.getAction()) && name != null) {
+                    final int appCount = apps.size();
+                    for (int k = 0; k < appCount; k++) {
+                        ApplicationInfo app = apps.get(k);
+                        if (app.componentName.equals(name)) {
+                            BubbleTextView shortcut = (BubbleTextView) v;
+                            info.updateIcon(mIconCache);
+                            info.title = app.title.toString();
+                            shortcut.applyFromShortcutInfo(info, mIconCache);
+                            mInfo.itemsChanged();
+                        }
+                    }
+                }
+            }
         }
     }
 }
