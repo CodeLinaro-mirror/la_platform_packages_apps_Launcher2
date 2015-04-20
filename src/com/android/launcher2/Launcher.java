@@ -1573,10 +1573,11 @@ public final class Launcher extends Activity
             if (alreadyOnHome && !mWorkspace.hasWindowFocus()) {
                 // Delay processing of the intent to allow the status bar animation to finish
                 // first in order to avoid janky animations.
-                mWorkspace.postDelayed(processIntent, 350);
+                mWorkspace.postDelayed(processIntent, 500);
             } else {
-                // Process the intent immediately.
-                processIntent.run();
+                // Delay processing of the intent to fix the bug words suggestion dialog and
+                // keyboard are shown in homescreen after pressing Home key in landscape mode  
+                mWorkspace.postDelayed(processIntent, 350);
             }
 
         }
