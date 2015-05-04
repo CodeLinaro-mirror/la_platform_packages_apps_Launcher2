@@ -3843,6 +3843,10 @@ public class Workspace extends SmoothPagedView
                         }
                     }
                 }
+                if (tag instanceof FolderInfo) {
+                    FolderIcon folderIcon = (FolderIcon) view;
+                    folderIcon.getFolder().updateShortcuts(apps);
+                }
             }
         }
     }
