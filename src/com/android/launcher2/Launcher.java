@@ -1640,10 +1640,12 @@ public final class Launcher extends Activity
         mHandler.removeMessages(0);
         mWorkspace.removeCallbacks(mBuildLayersRunnable);
 
-        // Stop callbacks from LauncherModel
-        LauncherApplication app = ((LauncherApplication) getApplication());
-        mModel.stopLoader();
-        app.setLauncher(null);
+        if (mModel.isThisLauncher(this)) {
+            // Stop callbacks from LauncherModel
+            LauncherApplication app = ((LauncherApplication) getApplication());
+            mModel.stopLoader();
+            app.setLauncher(null);
+        }
 
         try {
             mAppWidgetHost.stopListening();
