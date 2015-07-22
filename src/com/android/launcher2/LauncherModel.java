@@ -2742,4 +2742,11 @@ public class LauncherModel extends BroadcastReceiver {
     public ArrayList<ApplicationInfo> getAppsList() {
         return mBgAllAppsList.data;
     }
+
+    public boolean isThisLauncher(Launcher launcher) {
+        Callbacks cb = mCallbacks != null ? mCallbacks.get() : null;
+        Log.i(TAG, "is This Launcher? launcher is " + launcher + " model launcher is " + cb
+                + " same? " + (cb == launcher));
+        return cb == null ? false : cb == launcher;
+    }
 }
